@@ -1,0 +1,75 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../core/app_colors.dart';
+import '../core/date_labels.dart';
+
+/// Labelled read-only date input that opens a date picker when tapped.
+class AppDateField extends StatelessWidget {
+  const AppDateField({
+    super.key,
+    required this.label,
+    required this.date,
+    required this.onTap,
+    this.showTodayPrefix = false,
+  });
+
+  final String label;
+  final DateTime date;
+  final VoidCallback onTap;
+  final bool showTodayPrefix;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(
+            color: AppColors.textPrimary,
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 8),
+        InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(16),
+          child: Container(
+            height: 54,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            decoration: BoxDecoration(
+              color: AppColors.blue50,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.blue200),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    showTodayPrefix
+                        ? formatDateWithTodayId(date)
+                        : formatDateId(date),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                const Icon(
+                  Icons.calendar_month_outlined,
+                  color: AppColors.blue500,
+                  size: 20,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
