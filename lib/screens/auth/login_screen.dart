@@ -110,7 +110,7 @@ class _LoginScreenState extends State<LoginScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.appColors.background,
       body: Stack(
         children: [
           SafeArea(
@@ -134,9 +134,9 @@ class _LoginScreenState extends State<LoginScreen>
                             decoration: BoxDecoration(
                               color: AppColors.white,
                               borderRadius: BorderRadius.circular(20),
-                              boxShadow: const [
+                              boxShadow: [
                                 BoxShadow(
-                                  color: AppColors.shadow,
+                                  color: context.appColors.shadow,
                                   blurRadius: 24,
                                   offset: Offset(0, 8),
                                 ),
@@ -145,11 +145,11 @@ class _LoginScreenState extends State<LoginScreen>
                             child: const CuanlyLogo(size: 48),
                           ),
                           const SizedBox(height: 18),
-                          const Text(
+                          Text(
                             'Selamat datang',
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              color: AppColors.textPrimary,
+                              color: context.appColors.textPrimary,
                               fontSize: 29,
                               fontWeight: FontWeight.w800,
                               height: 1.15,
@@ -163,9 +163,9 @@ class _LoginScreenState extends State<LoginScreen>
                             decoration: BoxDecoration(
                               color: AppColors.white,
                               borderRadius: BorderRadius.circular(24),
-                              boxShadow: const [
+                              boxShadow: [
                                 BoxShadow(
-                                  color: AppColors.shadow,
+                                  color: context.appColors.shadow,
                                   blurRadius: 24,
                                   offset: Offset(0, 8),
                                 ),
@@ -184,8 +184,8 @@ class _LoginScreenState extends State<LoginScreen>
                                       autofillHints: const [
                                         AutofillHints.email,
                                       ],
-                                      style: const TextStyle(
-                                        color: AppColors.textPrimary,
+                                      style: TextStyle(
+                                        color: context.appColors.textPrimary,
                                         fontSize: 14,
                                       ),
                                       decoration: _inputDecoration(
@@ -212,8 +212,8 @@ class _LoginScreenState extends State<LoginScreen>
                                         AutofillHints.password,
                                       ],
                                       onFieldSubmitted: (_) => _handleLogin(),
-                                      style: const TextStyle(
-                                        color: AppColors.textPrimary,
+                                      style: TextStyle(
+                                        color: context.appColors.textPrimary,
                                         fontSize: 14,
                                       ),
                                       decoration: _inputDecoration(
@@ -228,7 +228,8 @@ class _LoginScreenState extends State<LoginScreen>
                                             _obscurePassword
                                                 ? Icons.visibility_off_outlined
                                                 : Icons.visibility_outlined,
-                                            color: AppColors.textSecondary,
+                                            color:
+                                                context.appColors.textSecondary,
                                             size: 20,
                                           ),
                                         ),
@@ -282,11 +283,11 @@ class _LoginScreenState extends State<LoginScreen>
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [AppColors.primary, AppColors.blue500],
+            colors: [AppColors.brandBlue600, AppColors.brandBlue500],
           ),
           boxShadow: [
             BoxShadow(
-              color: AppColors.blue600.withValues(alpha: 0.24),
+              color: AppColors.brandBlue600.withValues(alpha: 0.24),
               blurRadius: 18,
               offset: const Offset(0, 8),
             ),
@@ -349,7 +350,7 @@ class _LoginScreenState extends State<LoginScreen>
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
         minimumSize: const Size(44, 36),
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        foregroundColor: AppColors.primary,
+        foregroundColor: context.appColors.primary,
         textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
       ),
       child: Text(label),
@@ -370,14 +371,21 @@ class _LoginScreenState extends State<LoginScreen>
   }) {
     return InputDecoration(
       filled: true,
-      fillColor: AppColors.surfaceMuted,
+      fillColor: context.appColors.surfaceMuted,
       hintText: hintText,
-      hintStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 14),
-      prefixIcon: Icon(prefixIcon, color: AppColors.textSecondary, size: 20),
+      hintStyle: TextStyle(
+        color: context.appColors.textSecondary,
+        fontSize: 14,
+      ),
+      prefixIcon: Icon(
+        prefixIcon,
+        color: context.appColors.textSecondary,
+        size: 20,
+      ),
       suffixIcon: suffixIcon,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      enabledBorder: _border(AppColors.border),
-      focusedBorder: _border(AppColors.primary, width: 1.4),
+      enabledBorder: _border(context.appColors.border),
+      focusedBorder: _border(context.appColors.primary, width: 1.4),
       errorBorder: _border(AppColors.danger),
       focusedErrorBorder: _border(AppColors.danger, width: 1.4),
     );

@@ -79,7 +79,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.appColors.background,
       body: SafeArea(
         top: false,
         child: Column(
@@ -128,7 +128,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 : TextButton(
                     onPressed: _isLeaving ? null : _finishOnboarding,
                     style: TextButton.styleFrom(
-                      foregroundColor: AppColors.blue700,
+                      foregroundColor: context.appColors.blue700,
                       textStyle: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
@@ -158,14 +158,14 @@ class _OnboardingPage extends StatelessWidget {
           child: Container(
             width: double.infinity,
             clipBehavior: Clip.antiAlias,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  AppColors.blue700,
-                  AppColors.blue600,
-                  AppColors.blue500,
+                  AppColors.brandBlue700,
+                  AppColors.brandBlue600,
+                  AppColors.brandBlue500,
                 ],
               ),
               borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
@@ -212,8 +212,8 @@ class _OnboardingPage extends StatelessWidget {
                     Text(
                       data.headline,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: AppColors.textPrimary,
+                      style: TextStyle(
+                        color: context.appColors.textPrimary,
                         fontSize: 24,
                         fontWeight: FontWeight.w600,
                         height: 1.20,
@@ -223,8 +223,8 @@ class _OnboardingPage extends StatelessWidget {
                     Text(
                       data.subtitle,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: AppColors.blue500,
+                      style: TextStyle(
+                        color: context.appColors.blue500,
                         fontSize: 14,
                         height: 1.55,
                         fontWeight: FontWeight.w400,
@@ -260,7 +260,9 @@ class _PageIndicator extends StatelessWidget {
           width: isActive ? 34 : 8,
           height: 8,
           decoration: BoxDecoration(
-            color: isActive ? AppColors.introCyan : AppColors.introDotInactive,
+            color: isActive
+                ? AppColors.introCyan
+                : context.appColors.introDotInactive,
             borderRadius: BorderRadius.circular(999),
           ),
         );

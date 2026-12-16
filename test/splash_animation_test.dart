@@ -109,7 +109,7 @@ void main() {
     await _pumpSplash(tester);
 
     expect(_shardSpread(tester), closeTo(92.0, 0.5));
-    for (final color in const [
+    for (final color in [
       AppColors.navy,
       AppColors.primary,
       AppColors.teal,

@@ -34,12 +34,12 @@ class WeeklyChartCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.appColors.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.blue100),
-        boxShadow: const [
+        border: Border.all(color: context.appColors.blue100),
+        boxShadow: [
           BoxShadow(
-            color: AppColors.shadow,
+            color: context.appColors.shadow,
             blurRadius: 20,
             offset: Offset(0, 8),
           ),
@@ -48,12 +48,12 @@ class WeeklyChartCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Laba 7 hari',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              color: AppColors.textPrimary,
+              color: context.appColors.textPrimary,
               fontSize: 15,
               fontWeight: FontWeight.w700,
               letterSpacing: -0.2,
@@ -64,9 +64,9 @@ class WeeklyChartCard extends StatelessWidget {
             height: 190,
             padding: const EdgeInsets.fromLTRB(8, 8, 8, 6),
             decoration: BoxDecoration(
-              color: AppColors.blue50,
+              color: context.appColors.blue50,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.blue100),
+              border: Border.all(color: context.appColors.blue100),
             ),
             child: Stack(
               children: [
@@ -75,7 +75,10 @@ class WeeklyChartCard extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: List.generate(
                       4,
-                      (_) => Container(height: 1, color: AppColors.blue100),
+                      (_) => Container(
+                        height: 1,
+                        color: context.appColors.blue100,
+                      ),
                     ),
                   ),
                 ),
@@ -99,8 +102,8 @@ class WeeklyChartCard extends StatelessWidget {
                                   _compactValue(b.value),
                                   maxLines: 1,
                                   softWrap: false,
-                                  style: const TextStyle(
-                                    color: AppColors.blue700,
+                                  style: TextStyle(
+                                    color: context.appColors.blue700,
                                     fontSize: 9,
                                     height: 1.1,
                                     fontWeight: FontWeight.w700,
@@ -116,8 +119,8 @@ class WeeklyChartCard extends StatelessWidget {
                               height: h,
                               decoration: BoxDecoration(
                                 color: b.isToday
-                                    ? AppColors.blue600
-                                    : AppColors.blue200,
+                                    ? context.appColors.blue600
+                                    : context.appColors.blue200,
                                 borderRadius: BorderRadius.circular(4),
                               ),
                             ),
@@ -132,8 +135,8 @@ class WeeklyChartCard extends StatelessWidget {
                                   softWrap: false,
                                   style: TextStyle(
                                     color: b.isToday
-                                        ? AppColors.blue700
-                                        : AppColors.textSecondary,
+                                        ? context.appColors.blue700
+                                        : context.appColors.textSecondary,
                                     fontSize: 10.5,
                                     height: 1.1,
                                     fontWeight: b.isToday

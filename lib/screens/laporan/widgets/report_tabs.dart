@@ -16,20 +16,20 @@ class FinancialBreakdown extends StatelessWidget {
   Widget build(BuildContext context) {
     final netColor = report.netProfit < 0
         ? AppColors.danger
-        : AppColors.blue600;
+        : context.appColors.blue600;
     return Column(
       children: [
         InfoRow(
           label: 'Penjualan',
           value: formatRupiah(report.revenue),
-          valueColor: AppColors.textPrimary,
+          valueColor: context.appColors.textPrimary,
           icon: Icons.point_of_sale_outlined,
         ),
         const SizedBox(height: 14),
         InfoRow(
           label: 'HPP (modal barang)',
           value: '-${formatRupiah(report.cogs)}',
-          valueColor: AppColors.blue700,
+          valueColor: context.appColors.blue700,
           icon: Icons.inventory_2_outlined,
         ),
         const Padding(
@@ -39,7 +39,7 @@ class FinancialBreakdown extends StatelessWidget {
         InfoRow(
           label: 'Laba kotor',
           value: formatRupiah(report.grossProfit),
-          valueColor: AppColors.blue600,
+          valueColor: context.appColors.blue600,
           bold: true,
           icon: Icons.savings_outlined,
         ),
@@ -47,7 +47,7 @@ class FinancialBreakdown extends StatelessWidget {
         InfoRow(
           label: 'Pengeluaran operasional',
           value: '-${formatRupiah(report.expense)}',
-          valueColor: AppColors.blue700,
+          valueColor: context.appColors.blue700,
           icon: Icons.receipt_long_outlined,
         ),
         const Padding(
@@ -89,7 +89,7 @@ class DpTab extends StatelessWidget {
                 title: 'Sisa tagihan',
                 value: formatRupiah(report.dpOutstanding),
                 valueColor: AppColors.white,
-                backgroundColor: AppColors.cyan,
+                backgroundColor: context.appColors.cyan,
                 titleColor: AppColors.white.withValues(alpha: 0.78),
               ),
             ),
@@ -99,7 +99,7 @@ class DpTab extends StatelessWidget {
                 title: 'DP diterima',
                 value: formatRupiah(report.dpReceived),
                 valueColor: AppColors.white,
-                backgroundColor: AppColors.primary,
+                backgroundColor: context.appColors.primary,
                 titleColor: AppColors.white.withValues(alpha: 0.78),
               ),
             ),
@@ -129,7 +129,7 @@ class DpTab extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceMuted,
+                    color: context.appColors.surfaceMuted,
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Column(
@@ -139,13 +139,13 @@ class DpTab extends StatelessWidget {
                         value: formatRupiah(
                           report.dpReceived + report.dpOutstanding,
                         ),
-                        valueColor: AppColors.textPrimary,
+                        valueColor: context.appColors.textPrimary,
                       ),
                       const SizedBox(height: 10),
                       InfoRow(
                         label: 'DP diterima',
                         value: formatRupiah(report.dpReceived),
-                        valueColor: AppColors.success,
+                        valueColor: context.appColors.success,
                       ),
                       const SizedBox(height: 10),
                       InfoRow(
@@ -178,10 +178,12 @@ class _DpProductRow extends StatelessWidget {
     final overdue = days != null && days < 0;
     final dueToday = days != null && days == 0;
     final dueSoon = days != null && days > 0 && days <= 3;
-    final accent = overdue || dueToday ? AppColors.danger : AppColors.warning;
+    final accent = overdue || dueToday
+        ? AppColors.danger
+        : context.appColors.warning;
     final accentSoft = overdue || dueToday
         ? AppColors.danger.withValues(alpha: 0.10)
-        : AppColors.warningSoft;
+        : context.appColors.warningSoft;
 
     var badgeLabel = 'Belum lunas';
     if (days != null) {
@@ -210,12 +212,12 @@ class _DpProductRow extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.blue50,
+        color: context.appColors.blue50,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
           color: overdue || dueToday || dueSoon
               ? accent.withValues(alpha: 0.35)
-              : AppColors.blue200,
+              : context.appColors.blue200,
         ),
       ),
       child: Column(
@@ -246,8 +248,8 @@ class _DpProductRow extends StatelessWidget {
                       item.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.textPrimary,
+                      style: TextStyle(
+                        color: context.appColors.textPrimary,
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
                       ),
@@ -257,8 +259,8 @@ class _DpProductRow extends StatelessWidget {
                       variant,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
+                      style: TextStyle(
+                        color: context.appColors.textSecondary,
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
                       ),
@@ -293,9 +295,9 @@ class _DpProductRow extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(
+                Icon(
                   Icons.person_outline_rounded,
-                  color: AppColors.blue500,
+                  color: context.appColors.blue500,
                   size: 16,
                 ),
                 const SizedBox(width: 8),
@@ -306,8 +308,8 @@ class _DpProductRow extends StatelessWidget {
                       if (item.customerName.isNotEmpty)
                         Text(
                           'Pembeli: ${item.customerName}',
-                          style: const TextStyle(
-                            color: AppColors.textPrimary,
+                          style: TextStyle(
+                            color: context.appColors.textPrimary,
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
@@ -317,8 +319,8 @@ class _DpProductRow extends StatelessWidget {
                           const SizedBox(height: 2),
                         Text(
                           'Telepon: ${item.customerPhone}',
-                          style: const TextStyle(
-                            color: AppColors.textSecondary,
+                          style: TextStyle(
+                            color: context.appColors.textSecondary,
                             fontSize: 12,
                             fontWeight: FontWeight.w500,
                           ),
@@ -338,7 +340,7 @@ class _DpProductRow extends StatelessWidget {
                   Icons.event_outlined,
                   color: overdue || dueToday || dueSoon
                       ? accent
-                      : AppColors.blue500,
+                      : context.appColors.blue500,
                   size: 16,
                 ),
                 const SizedBox(width: 8),
@@ -348,7 +350,7 @@ class _DpProductRow extends StatelessWidget {
                     style: TextStyle(
                       color: overdue || dueToday || dueSoon
                           ? accent
-                          : AppColors.textSecondary,
+                          : context.appColors.textSecondary,
                       fontSize: 12,
                       fontWeight: overdue || dueToday || dueSoon
                           ? FontWeight.w700
@@ -367,13 +369,13 @@ class _DpProductRow extends StatelessWidget {
             InfoRow(
               label: 'Harga',
               value: formatRupiah(item.price),
-              valueColor: AppColors.textPrimary,
+              valueColor: context.appColors.textPrimary,
             ),
             const SizedBox(height: 8),
             InfoRow(
               label: 'DP dibayar',
               value: formatRupiah(item.dpPaid),
-              valueColor: AppColors.success,
+              valueColor: context.appColors.success,
             ),
             const SizedBox(height: 8),
             InfoRow(
@@ -413,7 +415,7 @@ class RekapTab extends StatelessWidget {
         SectionCard(
           title: 'Rekap bulan ini',
           subtitle: 'Perhitungan laba bersih $month',
-          color: AppColors.softSurface,
+          color: context.appColors.softSurface,
           child: FinancialBreakdown(report: report),
         ),
         const SizedBox(height: 14),
@@ -439,8 +441,8 @@ class RekapTab extends StatelessWidget {
                             margin: const EdgeInsets.only(top: 6),
                             width: 6,
                             height: 6,
-                            decoration: const BoxDecoration(
-                              color: AppColors.primary,
+                            decoration: BoxDecoration(
+                              color: context.appColors.primary,
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -448,8 +450,8 @@ class RekapTab extends StatelessWidget {
                           Expanded(
                             child: Text(
                               '${item.title} · ${formatRupiah(item.amount)}',
-                              style: const TextStyle(
-                                color: AppColors.textSecondary,
+                              style: TextStyle(
+                                color: context.appColors.textSecondary,
                                 fontSize: 13,
                                 fontWeight: FontWeight.w500,
                                 height: 1.4,
@@ -479,7 +481,7 @@ class RekapTab extends StatelessWidget {
               style: TextStyle(fontWeight: FontWeight.w600),
             ),
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.navy,
+              backgroundColor: context.appColors.navy,
               foregroundColor: AppColors.white,
               elevation: 0,
               shape: RoundedRectangleBorder(

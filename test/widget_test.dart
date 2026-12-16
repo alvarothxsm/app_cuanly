@@ -125,7 +125,7 @@ void main() {
 
     await tester.tap(navLabel('Beranda'));
     await tester.pumpAndSettle();
-    expect(find.text('Ringkasan keuangan'), findsOneWidget);
+    expect(find.text('Laba bersih'), findsOneWidget);
   });
 
   testWidgets('Onboarding Lanjut reaches Login on the third page', (
@@ -206,7 +206,7 @@ void main() {
   });
 
   testWidgets(
-    'DashboardMetricRow renders Tersedia, DP, Sold in 3 equal Expanded columns',
+    'DashboardMetricRow renders Tersedia, DP, Terjual in 3 equal Expanded columns',
     (tester) async {
       const summary = DashboardSummary(
         storeName: 'Toko Cuan',
@@ -256,9 +256,8 @@ void main() {
 
       expect(find.text('Tersedia'), findsOneWidget);
       expect(find.text('DP'), findsOneWidget);
-      expect(find.text('Sold'), findsOneWidget);
+      expect(find.text('Terjual'), findsOneWidget);
       expect(find.text('Produk'), findsNothing);
-      expect(find.text('Terjual'), findsNothing);
 
       expect(find.text('12'), findsOneWidget);
       expect(find.text('4'), findsOneWidget);
@@ -286,7 +285,7 @@ void main() {
       );
       expect(
         tester.getCenter(find.text('DP')).dx,
-        lessThan(tester.getCenter(find.text('Sold')).dx),
+        lessThan(tester.getCenter(find.text('Terjual')).dx),
       );
 
       // Verify icon, count, and label are horizontally centered inside each card.
@@ -296,7 +295,7 @@ void main() {
       );
       expect(cardIcons, findsNWidgets(3));
       const values = ['12', '4', '9'];
-      const labels = ['Tersedia', 'DP', 'Sold'];
+      const labels = ['Tersedia', 'DP', 'Terjual'];
       for (var i = 0; i < 3; i++) {
         final centerX = cardRects[i].center.dx;
         expect(tester.getCenter(cardIcons.at(i)).dx, closeTo(centerX, 0.5));
@@ -312,7 +311,7 @@ void main() {
 
       await tester.tap(find.text('Tersedia'));
       await tester.tap(find.text('DP'));
-      await tester.tap(find.text('Sold'));
+      await tester.tap(find.text('Terjual'));
       expect(tappedProducts, 1);
       expect(tappedDp, 1);
       expect(tappedSold, 1);
@@ -366,7 +365,6 @@ void main() {
       expect(find.text('1245'), findsOneWidget);
       expect(find.text('88'), findsOneWidget);
       expect(find.text('3420'), findsOneWidget);
-      expect(find.text('Puncak'), findsOneWidget);
 
       await tester.pumpWidget(
         MaterialApp(theme: AppTheme.lightTheme, home: const MainShellScreen()),
@@ -374,16 +372,16 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
-      expect(find.text('Total laba bersih'), findsOneWidget);
-      expect(find.text('Laba 7 hari terakhir'), findsOneWidget);
+      expect(find.text('Laba bersih'), findsOneWidget);
+      expect(find.text('Laba 7 hari'), findsOneWidget);
       expect(find.text('Tersedia'), findsOneWidget);
       expect(find.text('DP'), findsOneWidget);
-      expect(find.text('Sold'), findsOneWidget);
+      expect(find.text('Terjual'), findsOneWidget);
 
       final avatarFinder = find.bySemanticsLabel('Buka profil');
       expect(avatarFinder, findsOneWidget);
       final avatarRect = tester.getRect(avatarFinder);
-      final greetingRect = tester.getRect(find.text('Halo,'));
+      final greetingRect = tester.getRect(find.text('Toko Saya'));
       final bellRect = tester.getRect(
         find.byIcon(Icons.notifications_none_rounded),
       );

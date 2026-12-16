@@ -16,6 +16,7 @@ class ProductCard extends StatelessWidget {
     this.onMarkSold,
     this.onRecordDp,
     this.onPayDp,
+    this.soldUnits,
   });
 
   final Product item;
@@ -26,11 +27,18 @@ class ProductCard extends StatelessWidget {
   final VoidCallback? onRecordDp;
   final VoidCallback? onPayDp;
 
-  (Color bg, Color fg) get _badgeColors => switch (item.status) {
-    ProductStatus.available => (AppColors.blue100, AppColors.blue600),
-    ProductStatus.dp => (AppColors.blue500, AppColors.white),
-    ProductStatus.sold => (AppColors.blue700, AppColors.white),
-  };
+  /// Diisi untuk kartu penjualan: jumlah unit yang sudah terjual.
+  final int? soldUnits;
+
+  (Color bg, Color fg) _badgeColors(BuildContext context) =>
+      switch (item.status) {
+        ProductStatus.available => (
+          context.appColors.blue100,
+          context.appColors.blue600,
+        ),
+        ProductStatus.dp => (AppColors.brandBlue500, AppColors.white),
+        ProductStatus.sold => (AppColors.brandBlue700, AppColors.white),
+      };
 
   String get _initials {
     final parts = item.name
@@ -48,19 +56,19 @@ class ProductCard extends StatelessWidget {
     return (parts.first[0] + parts[1][0]).toUpperCase();
   }
 
-  Widget _buildFallbackThumbnail() {
+  Widget _buildFallbackThumbnail(BuildContext context) {
     return Container(
       width: 58,
       height: 58,
-      decoration: const BoxDecoration(
-        color: AppColors.blue100,
+      decoration: BoxDecoration(
+        color: context.appColors.blue100,
         borderRadius: BorderRadius.all(Radius.circular(18)),
       ),
       alignment: Alignment.center,
       child: Text(
         _initials,
-        style: const TextStyle(
-          color: AppColors.blue600,
+        style: TextStyle(
+          color: context.appColors.blue600,
           fontSize: 18,
           fontWeight: FontWeight.w800,
         ),
@@ -68,9 +76,9 @@ class ProductCard extends StatelessWidget {
     );
   }
 
-  Widget _buildThumbnail() {
+  Widget _buildThumbnail(BuildContext context) {
     final url = item.imageUrl?.trim() ?? '';
-    if (url.isEmpty) return _buildFallbackThumbnail();
+    if (url.isEmpty) return _buildFallbackThumbnail(context);
     return ClipRRect(
       borderRadius: BorderRadius.circular(18),
       child: Image.network(
@@ -80,16 +88,16 @@ class ProductCard extends StatelessWidget {
         fit: BoxFit.cover,
         loadingBuilder: (context, child, loadingProgress) {
           if (loadingProgress == null) return child;
-          return _buildFallbackThumbnail();
+          return _buildFallbackThumbnail(context);
         },
-        errorBuilder: (_, _, _) => _buildFallbackThumbnail(),
+        errorBuilder: (_, _, _) => _buildFallbackThumbnail(context),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final (badgeBg, badgeFg) = _badgeColors;
+    final (badgeBg, badgeFg) = _badgeColors(context);
     final dueDate = item.dpDueDate;
     final dueDays = dueDate == null ? null : _daysUntil(dueDate);
     final dueOverdue = dueDays != null && dueDays < 0;
@@ -110,7 +118,7 @@ class ProductCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildThumbnail(),
+          _buildThumbnail(context),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
@@ -124,8 +132,8 @@ class ProductCard extends StatelessWidget {
                         item.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AppColors.textPrimary,
+                        style: TextStyle(
+                          color: context.appColors.textPrimary,
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
                         ),
@@ -142,7 +150,9 @@ class ProductCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(
-                        item.badge,
+                        (soldUnits ?? 0) > 0
+                            ? 'Terjual ${soldUnits}x'
+                            : item.badge,
                         style: TextStyle(
                           color: badgeFg,
                           fontSize: 10,
@@ -157,8 +167,8 @@ class ProductCard extends StatelessWidget {
                   item.displayCategory,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.blue500,
+                  style: TextStyle(
+                    color: context.appColors.blue500,
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
                   ),
@@ -168,8 +178,8 @@ class ProductCard extends StatelessWidget {
                   children: [
                     Text(
                       item.priceLabel,
-                      style: const TextStyle(
-                        color: AppColors.textPrimary,
+                      style: TextStyle(
+                        color: context.appColors.textPrimary,
                         fontSize: 14,
                         fontWeight: FontWeight.w800,
                         fontFeatures: [FontFeature.tabularFigures()],
@@ -184,8 +194,8 @@ class ProductCard extends StatelessWidget {
                         textAlign: TextAlign.right,
                         style: TextStyle(
                           color: item.status == ProductStatus.dp
-                              ? AppColors.blue600
-                              : AppColors.textSecondary,
+                              ? context.appColors.blue600
+                              : context.appColors.textSecondary,
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                         ),
@@ -203,7 +213,7 @@ class ProductCard extends StatelessWidget {
                       vertical: 8,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.blue50,
+                      color: context.appColors.blue50,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Column(
@@ -212,9 +222,9 @@ class ProductCard extends StatelessWidget {
                         if (buyerLabel.isNotEmpty)
                           Row(
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.person_outline_rounded,
-                                color: AppColors.blue500,
+                                color: context.appColors.blue500,
                                 size: 14,
                               ),
                               const SizedBox(width: 6),
@@ -223,8 +233,8 @@ class ProductCard extends StatelessWidget {
                                   buyerLabel,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: AppColors.textPrimary,
+                                  style: TextStyle(
+                                    color: context.appColors.textPrimary,
                                     fontSize: 11,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -242,8 +252,8 @@ class ProductCard extends StatelessWidget {
                                 color: dueSoon
                                     ? (dueOverdue
                                           ? AppColors.danger
-                                          : AppColors.blue600)
-                                    : AppColors.blue500,
+                                          : context.appColors.blue600)
+                                    : context.appColors.blue500,
                                 size: 14,
                               ),
                               const SizedBox(width: 6),
@@ -256,8 +266,8 @@ class ProductCard extends StatelessWidget {
                                     color: dueOverdue
                                         ? AppColors.danger
                                         : dueSoon
-                                        ? AppColors.blue600
-                                        : AppColors.textSecondary,
+                                        ? context.appColors.blue600
+                                        : context.appColors.textSecondary,
                                     fontSize: 11,
                                     fontWeight: dueSoon
                                         ? FontWeight.w700
@@ -312,12 +322,12 @@ class ProductCard extends StatelessWidget {
                 tooltip: 'Aksi produk',
                 padding: EdgeInsets.zero,
                 iconSize: 20,
-                icon: const Icon(
+                icon: Icon(
                   Icons.chevron_right_rounded,
-                  color: AppColors.blue300,
+                  color: context.appColors.blue300,
                   size: 20,
                 ),
-                color: AppColors.white,
+                color: context.appColors.surface,
                 surfaceTintColor: AppColors.transparent,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
@@ -334,20 +344,20 @@ class ProductCard extends StatelessWidget {
                 },
                 itemBuilder: (_) => [
                   if (onEdit != null)
-                    const PopupMenuItem<_ProductMenuAction>(
+                    PopupMenuItem<_ProductMenuAction>(
                       value: _ProductMenuAction.edit,
                       child: Row(
                         children: [
                           Icon(
                             Icons.edit_outlined,
-                            color: AppColors.blue600,
+                            color: context.appColors.blue600,
                             size: 18,
                           ),
                           SizedBox(width: 10),
                           Text(
                             'Edit produk',
                             style: TextStyle(
-                              color: AppColors.textPrimary,
+                              color: context.appColors.textPrimary,
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
                             ),
@@ -380,12 +390,12 @@ class ProductCard extends StatelessWidget {
                 ],
               ),
             )
-          else
-            const Padding(
+          else if (soldUnits == null)
+            Padding(
               padding: EdgeInsets.only(top: 2),
               child: Icon(
                 Icons.chevron_right_rounded,
-                color: AppColors.blue300,
+                color: context.appColors.blue300,
                 size: 20,
               ),
             ),
@@ -423,9 +433,9 @@ class _SaleActionButton extends StatelessWidget {
       child: OutlinedButton(
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.blue600,
-          backgroundColor: AppColors.blue50,
-          side: const BorderSide(color: AppColors.blue200),
+          foregroundColor: context.appColors.blue600,
+          backgroundColor: context.appColors.blue50,
+          side: BorderSide(color: context.appColors.blue200),
           padding: const EdgeInsets.symmetric(horizontal: 10),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),

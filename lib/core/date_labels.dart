@@ -39,7 +39,8 @@ String formatMonthYearId(DateTime date) =>
 /// Example: `Hari ini, 15 Desember 2026` when [date] is today.
 String formatDateWithTodayId(DateTime date) {
   final now = DateTime.now();
+  final formatted = formatDateId(date);
   final isToday =
       date.year == now.year && date.month == now.month && date.day == now.day;
-  return isToday ? 'Hari ini, ${formatDateId(date)}' : formatDateId(date);
+  return isToday ? 'Hari ini, $formatted' : formatted;
 }

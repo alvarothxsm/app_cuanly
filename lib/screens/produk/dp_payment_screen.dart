@@ -185,15 +185,15 @@ class _DpPaymentScreenState extends State<DpPaymentScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.appColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: context.appColors.background,
         surfaceTintColor: AppColors.transparent,
         centerTitle: true,
-        title: const Text(
+        title: Text(
           'Pembayaran DP',
           style: TextStyle(
-            color: AppColors.textPrimary,
+            color: context.appColors.textPrimary,
             fontSize: 20,
             fontWeight: FontWeight.w800,
             letterSpacing: -0.3,
@@ -219,8 +219,8 @@ class _DpPaymentScreenState extends State<DpPaymentScreen> {
                   autofocus: _isDownPayment,
                   keyboardType: TextInputType.number,
                   inputFormatters: const [RupiahInputFormatter()],
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
+                  style: TextStyle(
+                    color: context.appColors.textPrimary,
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
                     fontFeatures: [FontFeature.tabularFigures()],
@@ -280,8 +280,8 @@ class _DpPaymentScreenState extends State<DpPaymentScreen> {
                   controller: _nameController,
                   textCapitalization: TextCapitalization.words,
                   textInputAction: TextInputAction.next,
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
+                  style: TextStyle(
+                    color: context.appColors.textPrimary,
                     fontSize: 14,
                   ),
                   decoration: const InputDecoration(
@@ -304,8 +304,8 @@ class _DpPaymentScreenState extends State<DpPaymentScreen> {
                   inputFormatters: [
                     FilteringTextInputFormatter.allow(RegExp(r'[0-9+\-\s]')),
                   ],
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
+                  style: TextStyle(
+                    color: context.appColors.textPrimary,
                     fontSize: 14,
                   ),
                   decoration: const InputDecoration(
@@ -362,12 +362,12 @@ class _DpPaymentScreenState extends State<DpPaymentScreen> {
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: AppColors.blue100,
+              color: context.appColors.blue100,
               borderRadius: BorderRadius.circular(16),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.shopping_bag_outlined,
-              color: AppColors.blue600,
+              color: context.appColors.blue600,
               size: 22,
             ),
           ),
@@ -380,8 +380,8 @@ class _DpPaymentScreenState extends State<DpPaymentScreen> {
                   product.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
+                  style: TextStyle(
+                    color: context.appColors.textPrimary,
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                   ),
@@ -392,8 +392,8 @@ class _DpPaymentScreenState extends State<DpPaymentScreen> {
                     subtitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
+                    style: TextStyle(
+                      color: context.appColors.textSecondary,
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
                     ),
@@ -402,8 +402,8 @@ class _DpPaymentScreenState extends State<DpPaymentScreen> {
                 const SizedBox(height: 4),
                 Text(
                   formatRupiah(product.price),
-                  style: const TextStyle(
-                    color: AppColors.blue700,
+                  style: TextStyle(
+                    color: context.appColors.blue700,
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
                     fontFeatures: [FontFeature.tabularFigures()],
@@ -423,22 +423,22 @@ class _DpPaymentScreenState extends State<DpPaymentScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.appColors.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.blue200),
+        border: Border.all(color: context.appColors.blue200),
       ),
       child: Column(
         children: [
           InfoRow(
             label: 'Harga Barang',
             value: formatRupiah(widget.product.price),
-            valueColor: AppColors.textPrimary,
+            valueColor: context.appColors.textPrimary,
           ),
           const SizedBox(height: 12),
           InfoRow(
             label: 'DP Dibayarkan',
             value: formatRupiah(_dpPaidAfter),
-            valueColor: AppColors.blue600,
+            valueColor: context.appColors.blue600,
           ),
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 12),
@@ -447,7 +447,9 @@ class _DpPaymentScreenState extends State<DpPaymentScreen> {
           InfoRow(
             label: 'Sisa Pembayaran',
             value: formatRupiah(remaining),
-            valueColor: remaining == 0 ? AppColors.success : AppColors.blue700,
+            valueColor: remaining == 0
+                ? context.appColors.success
+                : context.appColors.blue700,
             bold: true,
           ),
         ],
@@ -458,8 +460,8 @@ class _DpPaymentScreenState extends State<DpPaymentScreen> {
   Widget _fieldLabel(String text) {
     return Text(
       text,
-      style: const TextStyle(
-        color: AppColors.textPrimary,
+      style: TextStyle(
+        color: context.appColors.textPrimary,
         fontSize: 13,
         fontWeight: FontWeight.w700,
       ),
@@ -487,16 +489,20 @@ class _PresetChip extends StatelessWidget {
         curve: Curves.easeOutCubic,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
         decoration: BoxDecoration(
-          color: selected ? AppColors.blue600 : AppColors.white,
+          color: selected
+              ? context.appColors.blue600
+              : context.appColors.surface,
           borderRadius: BorderRadius.circular(999),
           border: Border.all(
-            color: selected ? AppColors.blue600 : AppColors.blue200,
+            color: selected
+                ? context.appColors.blue600
+                : context.appColors.blue200,
           ),
         ),
         child: Text(
           label,
           style: TextStyle(
-            color: selected ? AppColors.white : AppColors.blue700,
+            color: selected ? AppColors.white : context.appColors.blue700,
             fontSize: 12,
             fontWeight: FontWeight.w700,
           ),

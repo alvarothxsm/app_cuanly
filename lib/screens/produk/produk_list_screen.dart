@@ -26,6 +26,8 @@ class ProductFilterNotifier extends ChangeNotifier {
   }
 }
 
+typedef _Entry = ({Product product, int? soldUnits, bool partial});
+
 class ProdukListScreen extends StatefulWidget {
   const ProdukListScreen({super.key, this.filterNotifier});
 
@@ -42,13 +44,20 @@ class _ProdukListScreenState extends State<ProdukListScreen> {
   int _filter = 0;
   String _query = '';
   late Future<List<Product>> _future;
+  Map<String, int> _soldUnits = const {};
 
   @override
   void initState() {
     super.initState();
     _filter = widget.filterNotifier?.filter ?? 0;
     widget.filterNotifier?.addListener(_handleFilterRequest);
-    _future = _service.fetchProducts();
+    _future = _load();
+  }
+
+  Future<List<Product>> _load({bool forceRefresh = false}) async {
+    final products = await _service.fetchProducts(forceRefresh: forceRefresh);
+    _soldUnits = await _service.fetchSoldUnits(products);
+    return products;
   }
 
   @override
@@ -64,8 +73,12 @@ class _ProdukListScreenState extends State<ProdukListScreen> {
     setState(() => _filter = requested);
   }
 
-  void _reload() =>
-      setState(() => _future = _service.fetchProducts(forceRefresh: true));
+  // Badan blok, bukan "=>": callback setState tidak boleh mengembalikan Future.
+  void _reload() {
+    setState(() {
+      _future = _load(forceRefresh: true);
+    });
+  }
 
   Future<void> _openAddProduct() async {
     final saved = await Navigator.of(context).push<bool>(
@@ -94,23 +107,24 @@ class _ProdukListScreenState extends State<ProdukListScreen> {
     required IconData icon,
     required String title,
     required String message,
-    Color accentColor = AppColors.blue600,
+    Color? accentColor,
   }) async {
+    final resolvedAccent = accentColor ?? context.appColors.blue600;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          backgroundColor: AppColors.white,
+          backgroundColor: context.appColors.surface,
           surfaceTintColor: AppColors.transparent,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(24),
           ),
-          icon: Icon(icon, color: accentColor, size: 30),
+          icon: Icon(icon, color: resolvedAccent, size: 30),
           title: Text(
             title,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: AppColors.textPrimary,
+            style: TextStyle(
+              color: context.appColors.textPrimary,
               fontSize: 18,
               fontWeight: FontWeight.w800,
             ),
@@ -118,8 +132,8 @@ class _ProdukListScreenState extends State<ProdukListScreen> {
           content: Text(
             message,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: AppColors.blue500,
+            style: TextStyle(
+              color: context.appColors.blue500,
               fontSize: 14,
               height: 1.5,
               fontWeight: FontWeight.w500,
@@ -135,7 +149,7 @@ class _ProdukListScreenState extends State<ProdukListScreen> {
             ElevatedButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
               style: ElevatedButton.styleFrom(
-                backgroundColor: accentColor,
+                backgroundColor: resolvedAccent,
                 foregroundColor: AppColors.white,
                 elevation: 0,
                 minimumSize: const Size(104, 44),
@@ -235,7 +249,25 @@ class _ProdukListScreenState extends State<ProdukListScreen> {
     if (saved == true && mounted) _reload();
   }
 
-  List<Product> _applyFilter(List<Product> products) => products.where((p) {
+  /// Produk yang baru terjual sebagian mendapat kartu stok dan kartu terjual.
+  List<_Entry> _entries(List<Product> products) => [
+    for (final p in products) ...[
+      if (p.status == ProductStatus.sold)
+        (product: p, soldUnits: _soldUnits[p.id] ?? 0, partial: false)
+      else ...[
+        (product: p, soldUnits: null, partial: false),
+        if ((_soldUnits[p.id] ?? 0) > 0)
+          (
+            product: p.copyWith(status: ProductStatus.sold),
+            soldUnits: _soldUnits[p.id],
+            partial: true,
+          ),
+      ],
+    ],
+  ];
+
+  List<_Entry> _applyFilter(List<_Entry> entries) => entries.where((entry) {
+    final p = entry.product;
     final matchFilter = switch (_filter) {
       1 => p.status == ProductStatus.available,
       2 => p.status == ProductStatus.dp,
@@ -255,7 +287,7 @@ class _ProdukListScreenState extends State<ProdukListScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.appColors.background,
       body: SafeArea(
         bottom: false,
         child: Padding(
@@ -284,7 +316,7 @@ class _ProdukListScreenState extends State<ProdukListScreen> {
                         onRetry: _reload,
                       );
                     }
-                    final items = _applyFilter(snap.data ?? const []);
+                    final items = _applyFilter(_entries(snap.data ?? const []));
                     if (items.isEmpty) {
                       return const EmptyStateCard(
                         icon: Icons.inventory_2_outlined,
@@ -294,7 +326,7 @@ class _ProdukListScreenState extends State<ProdukListScreen> {
                       );
                     }
                     return RefreshIndicator(
-                      color: AppColors.primary,
+                      color: context.appColors.primary,
                       onRefresh: () async => _reload(),
                       child: ListView.separated(
                         physics: const AlwaysScrollableScrollPhysics(),
@@ -306,11 +338,17 @@ class _ProdukListScreenState extends State<ProdukListScreen> {
                         itemCount: items.length,
                         separatorBuilder: (_, _) => const SizedBox(height: 12),
                         itemBuilder: (_, i) {
-                          final product = items[i];
+                          final (:product, :soldUnits, :partial) = items[i];
                           return ProductCard(
                             item: product,
-                            onEdit: () => _openEditProduct(product),
-                            onDelete: () => _confirmDelete(product),
+                            soldUnits: soldUnits,
+                            // Menu hanya ada di kartu utama produk.
+                            onEdit: partial
+                                ? null
+                                : () => _openEditProduct(product),
+                            onDelete: partial
+                                ? null
+                                : () => _confirmDelete(product),
                             onMarkSold: () => _markSold(product),
                             onRecordDp: () => _recordDp(product),
                             onPayDp: () => _payDp(product),
@@ -332,14 +370,14 @@ class _ProdukListScreenState extends State<ProdukListScreen> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        const Expanded(
+        Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 'Produk',
                 style: TextStyle(
-                  color: AppColors.textPrimary,
+                  color: context.appColors.textPrimary,
                   fontSize: 28,
                   fontWeight: FontWeight.w800,
                   letterSpacing: -0.6,
@@ -349,7 +387,7 @@ class _ProdukListScreenState extends State<ProdukListScreen> {
               Text(
                 'Kelola stok dan status produk',
                 style: TextStyle(
-                  color: AppColors.blue500,
+                  color: context.appColors.blue500,
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
                 ),
@@ -360,20 +398,20 @@ class _ProdukListScreenState extends State<ProdukListScreen> {
         Container(
           width: 44,
           height: 44,
-          decoration: const BoxDecoration(
-            color: AppColors.white,
+          decoration: BoxDecoration(
+            color: context.appColors.surface,
             borderRadius: BorderRadius.all(Radius.circular(16)),
             boxShadow: [
               BoxShadow(
-                color: AppColors.shadow,
+                color: context.appColors.shadow,
                 blurRadius: 24,
                 offset: Offset(0, 8),
               ),
             ],
           ),
-          child: const Icon(
+          child: Icon(
             Icons.tune_rounded,
-            color: AppColors.blue700,
+            color: context.appColors.blue700,
             size: 20,
           ),
         ),
@@ -384,11 +422,11 @@ class _ProdukListScreenState extends State<ProdukListScreen> {
   Widget _buildSearch() {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.appColors.surface,
         borderRadius: BorderRadius.circular(18),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
-            color: AppColors.shadow,
+            color: context.appColors.shadow,
             blurRadius: 24,
             offset: Offset(0, 8),
           ),
@@ -397,15 +435,15 @@ class _ProdukListScreenState extends State<ProdukListScreen> {
       child: TextField(
         controller: _search,
         onChanged: (v) => setState(() => _query = v),
-        style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
+        style: TextStyle(color: context.appColors.textPrimary, fontSize: 14),
         decoration: InputDecoration(
           filled: true,
-          fillColor: AppColors.white,
+          fillColor: context.appColors.surface,
           hintText: 'Cari hoodie, sepatu, jaket...',
-          hintStyle: const TextStyle(color: AppColors.blue300, fontSize: 14),
-          prefixIcon: const Icon(
+          hintStyle: TextStyle(color: context.appColors.blue300, fontSize: 14),
+          prefixIcon: Icon(
             Icons.search_rounded,
-            color: AppColors.blue500,
+            color: context.appColors.blue500,
             size: 20,
           ),
           suffixIcon: _query.isNotEmpty
@@ -414,9 +452,9 @@ class _ProdukListScreenState extends State<ProdukListScreen> {
                     _search.clear();
                     setState(() => _query = '');
                   },
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.close_rounded,
-                    color: AppColors.blue500,
+                    color: context.appColors.blue500,
                     size: 18,
                   ),
                 )
@@ -435,7 +473,10 @@ class _ProdukListScreenState extends State<ProdukListScreen> {
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(18),
-            borderSide: const BorderSide(color: AppColors.blue200, width: 1.2),
+            borderSide: BorderSide(
+              color: context.appColors.blue200,
+              width: 1.2,
+            ),
           ),
         ),
       ),
@@ -484,24 +525,29 @@ class _ProdukListScreenState extends State<ProdukListScreen> {
               curve: Curves.easeOutCubic,
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
               decoration: BoxDecoration(
-                color: selected ? null : AppColors.white,
+                color: selected ? null : context.appColors.surface,
                 gradient: selected
-                    ? const LinearGradient(
-                        colors: [AppColors.blue600, AppColors.blue500],
+                    ? LinearGradient(
+                        colors: [
+                          AppColors.brandBlue600,
+                          AppColors.brandBlue500,
+                        ],
                       )
                     : null,
                 borderRadius: BorderRadius.circular(999),
                 boxShadow: selected
                     ? [
                         BoxShadow(
-                          color: AppColors.blue600.withValues(alpha: 0.18),
+                          color: context.appColors.blue600.withValues(
+                            alpha: 0.18,
+                          ),
                           blurRadius: 16,
                           offset: const Offset(0, 6),
                         ),
                       ]
-                    : const [
+                    : [
                         BoxShadow(
-                          color: AppColors.shadow,
+                          color: context.appColors.shadow,
                           blurRadius: 18,
                           offset: Offset(0, 6),
                         ),
@@ -511,7 +557,9 @@ class _ProdukListScreenState extends State<ProdukListScreen> {
                 child: Text(
                   filters[i],
                   style: TextStyle(
-                    color: selected ? AppColors.white : AppColors.blue700,
+                    color: selected
+                        ? AppColors.white
+                        : context.appColors.blue700,
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
                   ),
@@ -538,16 +586,16 @@ class _ErrorState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
+            Icon(
               Icons.cloud_off_rounded,
-              color: AppColors.textSecondary,
+              color: context.appColors.textSecondary,
               size: 32,
             ),
             const SizedBox(height: 10),
-            const Text(
+            Text(
               'Gagal memuat produk',
               style: TextStyle(
-                color: AppColors.textPrimary,
+                color: context.appColors.textPrimary,
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
               ),
@@ -558,8 +606,8 @@ class _ErrorState extends StatelessWidget {
                   ? 'Periksa koneksi lalu coba lagi.'
                   : detail!.trim(),
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
+              style: TextStyle(
+                color: context.appColors.textSecondary,
                 fontSize: 12,
                 height: 1.4,
               ),

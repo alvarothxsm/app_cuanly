@@ -3,6 +3,9 @@ import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 import '../core/supabase_client.dart';
 import '../core/supabase_diagnostics.dart';
 
+/// Default store name shown when the account has no saved store name.
+const defaultStoreName = 'Toko Saya';
+
 class DashboardSummary {
   final String storeName;
   final String storeSubtitle;
@@ -33,7 +36,7 @@ class DashboardSummary {
   });
 
   static const empty = DashboardSummary(
-    storeName: 'Toko kamu',
+    storeName: defaultStoreName,
     storeSubtitle: 'Mulai kelola produk dan penjualanmu',
     monthlyProfit: 0,
     weeklyProfit: 0,
@@ -169,6 +172,12 @@ class ReportService {
       expectedColumns: productTableColumns,
     );
     final counts = _countProductStatuses(products);
+    final soldRows = await _guardQuery(
+      () => supabase.from('transactions').select('id').gt('revenue', 0),
+      action: 'memuat jumlah barang terjual untuk dashboard',
+      table: 'transactions',
+      expectedColumns: transactionTableColumns,
+    );
     var dpOutstanding = 0;
     for (final row in products) {
       final s = (row['status'] ?? '').toString().toLowerCase();
@@ -191,7 +200,7 @@ class ReportService {
       weeklyProfit: weeklyProfit,
       productCount: counts.available + counts.sold + counts.dp,
       availableCount: counts.available,
-      soldCount: counts.sold,
+      soldCount: soldRows.length,
       dpCount: counts.dp,
       targetPercent: 0,
       weeklySeries: weeklySeries,
@@ -236,8 +245,7 @@ class ReportService {
       if (created == null) continue;
       final index = created.weekday - 1;
       if (index < 0 || index >= series.length) continue;
-      final profit = _netProfit(row);
-      series[index] += profit;
+      series[index] += _netProfit(row);
     }
     return series;
   }
@@ -252,8 +260,7 @@ class ReportService {
     var total = 0;
     final rows = await _fetchTransactions(monthStart, monthEnd);
     for (final row in rows) {
-      final profit = _netProfit(row);
-      total += profit;
+      total += _netProfit(row);
     }
     return total;
   }
@@ -261,18 +268,16 @@ class ReportService {
   Future<List<Map<String, dynamic>>> _fetchTransactions(
     DateTime start,
     DateTime end,
-  ) async {
-    return _guardQuery(
-      () => supabase
-          .from('transactions')
-          .select('revenue,cogs,expense,created_at')
-          .gte('created_at', start.toUtc().toIso8601String())
-          .lt('created_at', end.toUtc().toIso8601String()),
-      action: 'memuat data laba transaksi',
-      table: 'transactions',
-      expectedColumns: transactionTableColumns,
-    );
-  }
+  ) => _guardQuery(
+    () => supabase
+        .from('transactions')
+        .select('revenue,cogs,expense,created_at')
+        .gte('created_at', start.toUtc().toIso8601String())
+        .lt('created_at', end.toUtc().toIso8601String()),
+    action: 'memuat data laba transaksi',
+    table: 'transactions',
+    expectedColumns: transactionTableColumns,
+  );
 
   Future<List<Map<String, dynamic>>> _guardQuery(
     Future<dynamic> Function() run, {
@@ -394,6 +399,7 @@ class ReportService {
     }
 
     int revenue = 0, cogs = 0, expense = 0, dpReceived = 0, dpOut = 0;
+    var soldCount = 0;
     final transactions = <ReportTransaction>[];
     for (final r in list) {
       revenue += _i(r['revenue']);
@@ -404,6 +410,7 @@ class ReportService {
 
       final amount = _i(r['revenue']);
       if (amount <= 0) continue;
+      soldCount++;
       final created = _createdAt(r);
       final note = (r['note'] ?? '').toString().trim();
       transactions.add(
@@ -424,7 +431,7 @@ class ReportService {
       expense: expense,
       dpReceived: dpReceived,
       dpOutstanding: dpOut,
-      soldCount: counts.sold,
+      soldCount: soldCount,
       dpCount: counts.dp,
       transactions: transactions,
       dpItems: dpItems,
@@ -440,7 +447,7 @@ class ReportService {
     final name = (meta?['store_name'] ?? meta?['full_name'] ?? '')
         .toString()
         .trim();
-    return name.isEmpty ? 'Toko kamu' : name;
+    return name.isEmpty ? defaultStoreName : name;
   }
 }
 
@@ -489,10 +496,11 @@ const _monthNumbers = <String, int>{
 
 ({DateTime start, DateTime end}) _monthRange(String month) {
   final parts = month.trim().split(RegExp(r'\s+'));
-  final monthNumber = parts.length == 2
-      ? _monthNumbers[parts[0].toLowerCase()]
-      : null;
-  final year = parts.length == 2 ? int.tryParse(parts[1]) : null;
+  if (parts.length != 2) {
+    throw FormatException('Bulan tidak valid: $month');
+  }
+  final monthNumber = _monthNumbers[parts[0].toLowerCase()];
+  final year = int.tryParse(parts[1]);
   if (monthNumber == null || year == null) {
     throw FormatException('Bulan tidak valid: $month');
   }

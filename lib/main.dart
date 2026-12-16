@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app.dart';
 import 'core/app_prefs.dart';
 import 'core/supabase_client.dart';
+import 'core/theme_controller.dart';
 
 /// Fresh-testing escape hatch:
 /// `flutter run --dart-define=RESET_ONBOARDING=true`
@@ -16,6 +17,8 @@ Future<void> main() async {
     await AppPrefs.resetOnboarding();
     debugPrint('Onboarding completion reset for this launch.');
   }
+
+  await ThemeController.load();
 
   if (hasSupabaseConfig) {
     await Supabase.initialize(

@@ -60,14 +60,16 @@ class _LaporanMainScreenState extends State<LaporanMainScreen> {
     super.dispose();
   }
 
-  void _reload() => setState(
-    () => _future = _service.fetchReport(_month, forceRefresh: true),
-  );
+  void _reload() {
+    setState(() {
+      _future = _service.fetchReport(_month, forceRefresh: true);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.appColors.background,
       body: SafeArea(
         bottom: false,
         child: FutureBuilder<ReportSummary>(
@@ -90,7 +92,7 @@ class _LaporanMainScreenState extends State<LaporanMainScreen> {
             }
             final r = snap.data ?? ReportSummary.empty;
             return RefreshIndicator(
-              color: AppColors.primary,
+              color: context.appColors.primary,
               onRefresh: () async => _reload(),
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
@@ -149,14 +151,14 @@ class _LaporanMainScreenState extends State<LaporanMainScreen> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Expanded(
+        Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 'Laporan',
                 style: TextStyle(
-                  color: AppColors.textPrimary,
+                  color: context.appColors.textPrimary,
                   fontSize: 28,
                   fontWeight: FontWeight.w800,
                   letterSpacing: -0.6,
@@ -166,7 +168,7 @@ class _LaporanMainScreenState extends State<LaporanMainScreen> {
               Text(
                 'Ringkasan performa bisnis kamu',
                 style: TextStyle(
-                  color: AppColors.blue500,
+                  color: context.appColors.blue500,
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
                 ),
@@ -178,11 +180,11 @@ class _LaporanMainScreenState extends State<LaporanMainScreen> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
           decoration: BoxDecoration(
-            color: AppColors.white,
+            color: context.appColors.surface,
             borderRadius: BorderRadius.circular(999),
-            boxShadow: const [
+            boxShadow: [
               BoxShadow(
-                color: AppColors.shadow,
+                color: context.appColors.shadow,
                 blurRadius: 24,
                 offset: Offset(0, 8),
               ),
@@ -192,15 +194,15 @@ class _LaporanMainScreenState extends State<LaporanMainScreen> {
             child: DropdownButton<String>(
               value: _month,
               isDense: true,
-              dropdownColor: AppColors.white,
-              icon: const Icon(
+              dropdownColor: context.appColors.surface,
+              icon: Icon(
                 Icons.keyboard_arrow_down_rounded,
                 size: 20,
-                color: AppColors.blue500,
+                color: context.appColors.blue500,
               ),
               borderRadius: BorderRadius.circular(18),
-              style: const TextStyle(
-                color: AppColors.blue700,
+              style: TextStyle(
+                color: context.appColors.blue700,
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
               ),
@@ -210,8 +212,8 @@ class _LaporanMainScreenState extends State<LaporanMainScreen> {
                       alignment: Alignment.centerLeft,
                       child: Text(
                         m,
-                        style: const TextStyle(
-                          color: AppColors.blue700,
+                        style: TextStyle(
+                          color: context.appColors.blue700,
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                         ),
@@ -244,7 +246,7 @@ class _LaporanMainScreenState extends State<LaporanMainScreen> {
           height: 44,
           padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(
-            color: AppColors.blue50,
+            color: context.appColors.blue50,
             borderRadius: BorderRadius.circular(999),
           ),
           child: Stack(
@@ -259,12 +261,14 @@ class _LaporanMainScreenState extends State<LaporanMainScreen> {
                 child: Container(
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(999),
-                    gradient: const LinearGradient(
-                      colors: [AppColors.blue600, AppColors.blue500],
+                    gradient: LinearGradient(
+                      colors: [AppColors.brandBlue600, AppColors.brandBlue500],
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: AppColors.blue600.withValues(alpha: 0.22),
+                        color: context.appColors.blue600.withValues(
+                          alpha: 0.22,
+                        ),
                         blurRadius: 14,
                         offset: const Offset(0, 5),
                       ),
@@ -285,7 +289,7 @@ class _LaporanMainScreenState extends State<LaporanMainScreen> {
                           style: TextStyle(
                             color: selected
                                 ? AppColors.white
-                                : AppColors.blue700,
+                                : context.appColors.blue700,
                             fontSize: 12.5,
                             fontWeight: selected
                                 ? FontWeight.w700
@@ -328,13 +332,7 @@ class _LaporanMainScreenState extends State<LaporanMainScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ReportHeroCard(
-          month: _month,
-          netProfit: r.netProfit,
-          revenueLabel: _short(r.revenue),
-          cogsLabel: _short(r.cogs),
-          expenseLabel: _short(r.expense),
-        ),
+        ReportHeroCard(month: _month, netProfit: r.netProfit),
         const SizedBox(height: 16),
         SectionCard(
           title: 'Rincian keuangan',

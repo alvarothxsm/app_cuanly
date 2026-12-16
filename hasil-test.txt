@@ -1,0 +1,255 @@
+00:00 +0: loading /home/alvarothxsm/cuanly/test/splash_animation_test.dart
+00:00 +0: /home/alvarothxsm/cuanly/test/widget_test.dart: AppPrefs defaults to unseen and resetOnboarding clears completion
+00:00 +1: /home/alvarothxsm/cuanly/test/widget_test.dart: First launch shows onboarding and Lewati opens Login
+Splash routing: session=false, onboardingCompleted=false
+00:01 +1: /home/alvarothxsm/cuanly/test/splash_animation_test.dart: four quadrant shards start spread out and fully transparent
+Splash routing: session=false, onboardingCompleted=false
+00:01 +2: /home/alvarothxsm/cuanly/test/widget_test.dart: First launch shows onboarding and Lewati opens Login
+00:02 +2: /home/alvarothxsm/cuanly/test/splash_animation_test.dart: shards converge monotonically and fade in then out
+Splash routing: session=false, onboardingCompleted=false
+00:02 +3: /home/alvarothxsm/cuanly/test/widget_test.dart: First launch shows onboarding and Lewati opens Login
+00:02 +3: /home/alvarothxsm/cuanly/test/splash_animation_test.dart: handoff to the unified logo is cross-faded, never a gap
+Splash routing: session=false, onboardingCompleted=false
+00:02 +4: /home/alvarothxsm/cuanly/test/widget_test.dart: First launch shows onboarding and Lewati opens Login
+00:02 +4: /home/alvarothxsm/cuanly/test/splash_animation_test.dart: entrance settles by ~4000ms and holds until navigation
+Splash routing: session=false, onboardingCompleted=false
+00:02 +5: /home/alvarothxsm/cuanly/test/widget_test.dart: First launch shows onboarding and Lewati opens Login
+00:03 +6: /home/alvarothxsm/cuanly/test/widget_test.dart: Splash goes straight to Login when onboarding was seen
+Splash routing: session=false, onboardingCompleted=true
+00:03 +7: /home/alvarothxsm/cuanly/test/widget_test.dart: A stale legacy onboarding flag cannot skip onboarding
+Splash routing: session=false, onboardingCompleted=false
+00:03 +8: /home/alvarothxsm/cuanly/test/widget_test.dart: Splash navigates once and a late callback cannot override it
+Splash routing: session=false, onboardingCompleted=false
+00:03 +9: /home/alvarothxsm/cuanly/test/widget_test.dart: Floating bottom nav switches between all main tabs
+══╡ EXCEPTION CAUGHT BY RENDERING LIBRARY ╞═════════════════════════════════════════════════════════
+The following assertion was thrown during layout:
+A RenderFlex overflowed by 238 pixels on the bottom.
+
+The overflowing RenderFlex has an orientation of Axis.vertical.
+The edge of the RenderFlex that is overflowing has been marked in the rendering with a yellow and
+black striped pattern. This is usually caused by the contents being too big for the RenderFlex.
+Consider applying a flex factor (e.g. using an Expanded widget) to force the children of the
+RenderFlex to fit within the available space instead of being sized to their natural size.
+This is considered an error condition because it indicates that there is content that cannot be
+seen. If the content is legitimately bigger than the available space, consider clipping it with a
+ClipRect widget before putting it in the flex, or using a scrollable container rather than a Flex,
+like a ListView.
+The specific RenderFlex in question is: RenderFlex#bfef1 DISPOSED OVERFLOWING:
+  creator: MultiChildRenderObjectElement#5c98d(DEFUNCT) ←
+    SingleChildRenderObjectElement#31b3e(DEFUNCT) ← StatelessElement#1e642(DEFUNCT)
+  parentData: offset=Offset(20.0, 0.0) (can use size)
+  constraints: BoxConstraints(0.0<=w<=760.0, 0.0<=h<=428.0)
+  size: Size(760.0, 428.0)
+  direction: vertical
+  mainAxisAlignment: start
+  mainAxisSize: max
+  crossAxisAlignment: start
+  textDirection: ltr
+  verticalDirection: down
+  spacing: 0.0
+◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "Ringkasan keuangan": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///home/alvarothxsm/cuanly/test/widget_test.dart:128:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///home/alvarothxsm/cuanly/test/widget_test.dart line 128
+The test description was:
+  Floating bottom nav switches between all main tabs
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following message was thrown:
+Multiple exceptions (2) were detected during the running of the current test, and at least one was
+unexpected.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:06 +9 -1: /home/alvarothxsm/cuanly/test/widget_test.dart: Floating bottom nav switches between all main tabs [E]
+  Test failed. See exception logs above.
+  The test description was: Floating bottom nav switches between all main tabs
+  
+══╡ EXCEPTION CAUGHT BY WIDGET INSPECTOR ╞══════════════════════════════════════════════════════════
+The following assertion was thrown:
+Looking up a deactivated widget's ancestor is unsafe.
+At this point the state of the widget's element tree is no longer stable.
+To safely refer to a widget's ancestor in its dispose() method, save a reference to the ancestor by
+calling dependOnInheritedWidgetOfExactType() in the widget's didChangeDependencies() method.
+
+When the exception was thrown, this was the stack:
+#0      Element._debugCheckStateIsActiveForAncestorLookup.<anonymous closure> (package:flutter/src/widgets/framework.dart:5067:9)
+#1      Element._debugCheckStateIsActiveForAncestorLookup (package:flutter/src/widgets/framework.dart:5081:6)
+#2      Element.visitAncestorElements (package:flutter/src/widgets/framework.dart:5192:12)
+#3      _describeRelevantUserCode (package:flutter/src/widgets/widget_inspector.dart:4292:13)
+#4      _parseDiagnosticsNode (package:flutter/src/widgets/widget_inspector.dart:4211:12)
+#5      debugTransformDebugCreator (package:flutter/src/widgets/widget_inspector.dart:4190:21)
+#6      _FlutterErrorDetailsNode.builder (package:flutter/src/foundation/assertions.dart:1301:31)
+#7      DiagnosticableNode.emptyBodyDescription (package:flutter/src/foundation/diagnostics.dart:2934:45)
+#8      TextTreeRenderer._debugRender (package:flutter/src/foundation/diagnostics.dart:1304:14)
+#9      TextTreeRenderer.render (package:flutter/src/foundation/diagnostics.dart:1134:14)
+#10     FlutterError.dumpErrorToConsole (package:flutter/src/foundation/assertions.dart:1031:13)
+#11     TestWidgetsFlutterBinding._runTest.<anonymous closure> (package:flutter_test/src/binding.dart:1795:24)
+#12     FlutterError.reportError (package:flutter/src/foundation/assertions.dart:1194:14)
+#13     TestWidgetsFlutterBinding._runTest.handleUncaughtError (package:flutter_test/src/binding.dart:1893:20)
+#14     TestWidgetsFlutterBinding._runTest.<anonymous closure> (package:flutter_test/src/binding.dart:1935:13)
+<asynchronous suspension>
+(elided 4 frames from dart:async)
+
+This exception was caught while trying to describe the user-relevant code of another error.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:06 +9 -1: /home/alvarothxsm/cuanly/test/widget_test.dart: Onboarding Lanjut reaches Login on the third page
+00:06 +10 -1: /home/alvarothxsm/cuanly/test/widget_test.dart: Completing onboarding persists and later boots to Login
+Splash routing: session=false, onboardingCompleted=true
+00:07 +11 -1: /home/alvarothxsm/cuanly/test/widget_test.dart: Profil shows Keluar and resets to Login after confirmation
+══╡ EXCEPTION CAUGHT BY RENDERING LIBRARY ╞═════════════════════════════════════════════════════════
+The following assertion was thrown during layout:
+A RenderFlex overflowed by 238 pixels on the bottom.
+
+The overflowing RenderFlex has an orientation of Axis.vertical.
+The edge of the RenderFlex that is overflowing has been marked in the rendering with a yellow and
+black striped pattern. This is usually caused by the contents being too big for the RenderFlex.
+Consider applying a flex factor (e.g. using an Expanded widget) to force the children of the
+RenderFlex to fit within the available space instead of being sized to their natural size.
+This is considered an error condition because it indicates that there is content that cannot be
+seen. If the content is legitimately bigger than the available space, consider clipping it with a
+ClipRect widget before putting it in the flex, or using a scrollable container rather than a Flex,
+like a ListView.
+The specific RenderFlex in question is: RenderFlex#8fd1a DISPOSED OVERFLOWING:
+  creator: MultiChildRenderObjectElement#f0280(DEFUNCT) ←
+    SingleChildRenderObjectElement#96924(DEFUNCT) ← StatelessElement#8f071(DEFUNCT)
+  parentData: offset=Offset(20.0, 0.0) (can use size)
+  constraints: BoxConstraints(0.0<=w<=760.0, 0.0<=h<=428.0)
+  size: Size(760.0, 428.0)
+  direction: vertical
+  mainAxisAlignment: start
+  mainAxisSize: max
+  crossAxisAlignment: start
+  textDirection: ltr
+  verticalDirection: down
+  spacing: 0.0
+◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:08 +11 -2: /home/alvarothxsm/cuanly/test/widget_test.dart: Profil shows Keluar and resets to Login after confirmation [E]
+  Test failed. See exception logs above.
+  The test description was: Profil shows Keluar and resets to Login after confirmation
+  
+══╡ EXCEPTION CAUGHT BY WIDGET INSPECTOR ╞══════════════════════════════════════════════════════════
+The following assertion was thrown:
+Looking up a deactivated widget's ancestor is unsafe.
+At this point the state of the widget's element tree is no longer stable.
+To safely refer to a widget's ancestor in its dispose() method, save a reference to the ancestor by
+calling dependOnInheritedWidgetOfExactType() in the widget's didChangeDependencies() method.
+
+When the exception was thrown, this was the stack:
+#0      Element._debugCheckStateIsActiveForAncestorLookup.<anonymous closure> (package:flutter/src/widgets/framework.dart:5067:9)
+#1      Element._debugCheckStateIsActiveForAncestorLookup (package:flutter/src/widgets/framework.dart:5081:6)
+#2      Element.visitAncestorElements (package:flutter/src/widgets/framework.dart:5192:12)
+#3      _describeRelevantUserCode (package:flutter/src/widgets/widget_inspector.dart:4292:13)
+#4      _parseDiagnosticsNode (package:flutter/src/widgets/widget_inspector.dart:4211:12)
+#5      debugTransformDebugCreator (package:flutter/src/widgets/widget_inspector.dart:4190:21)
+#6      _FlutterErrorDetailsNode.builder (package:flutter/src/foundation/assertions.dart:1301:31)
+#7      DiagnosticableNode.getProperties (package:flutter/src/foundation/diagnostics.dart:2938:68)
+#8      TextTreeRenderer._debugRender (package:flutter/src/foundation/diagnostics.dart:1267:63)
+#9      TextTreeRenderer.render (package:flutter/src/foundation/diagnostics.dart:1134:14)
+#10     FlutterError.dumpErrorToConsole (package:flutter/src/foundation/assertions.dart:1031:13)
+#11     _defaultTestExceptionReporter (package:flutter_test/src/test_exception_reporter.dart:29:16)
+#12     TestWidgetsFlutterBinding._createTestCompletionHandler.<anonymous closure> (package:flutter_test/src/binding.dart:1729:28)
+<asynchronous suspension>
+(elided 6 frames from dart:async and package:stack_trace)
+
+This exception was caught while trying to describe the user-relevant code of another error.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY WIDGET INSPECTOR ╞══════════════════════════════════════════════════════════
+The following assertion was thrown:
+Looking up a deactivated widget's ancestor is unsafe.
+At this point the state of the widget's element tree is no longer stable.
+To safely refer to a widget's ancestor in its dispose() method, save a reference to the ancestor by
+calling dependOnInheritedWidgetOfExactType() in the widget's didChangeDependencies() method.
+
+When the exception was thrown, this was the stack:
+#0      Element._debugCheckStateIsActiveForAncestorLookup.<anonymous closure> (package:flutter/src/widgets/framework.dart:5067:9)
+#1      Element._debugCheckStateIsActiveForAncestorLookup (package:flutter/src/widgets/framework.dart:5081:6)
+#2      Element.visitAncestorElements (package:flutter/src/widgets/framework.dart:5192:12)
+#3      _describeRelevantUserCode (package:flutter/src/widgets/widget_inspector.dart:4292:13)
+#4      _parseDiagnosticsNode (package:flutter/src/widgets/widget_inspector.dart:4211:12)
+#5      debugTransformDebugCreator (package:flutter/src/widgets/widget_inspector.dart:4190:21)
+#6      _FlutterErrorDetailsNode.builder (package:flutter/src/foundation/assertions.dart:1301:31)
+#7      DiagnosticableNode.emptyBodyDescription (package:flutter/src/foundation/diagnostics.dart:2934:45)
+#8      TextTreeRenderer._debugRender (package:flutter/src/foundation/diagnostics.dart:1304:14)
+#9      TextTreeRenderer.render (package:flutter/src/foundation/diagnostics.dart:1134:14)
+#10     FlutterError.dumpErrorToConsole (package:flutter/src/foundation/assertions.dart:1031:13)
+#11     _defaultTestExceptionReporter (package:flutter_test/src/test_exception_reporter.dart:29:16)
+#12     TestWidgetsFlutterBinding._createTestCompletionHandler.<anonymous closure> (package:flutter_test/src/binding.dart:1729:28)
+<asynchronous suspension>
+(elided 6 frames from dart:async and package:stack_trace)
+
+This exception was caught while trying to describe the user-relevant code of another error.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:08 +11 -2: /home/alvarothxsm/cuanly/test/widget_test.dart: DashboardMetricRow renders Tersedia, DP, Sold in 3 equal Expanded columns
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "Sold": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///home/alvarothxsm/cuanly/test/widget_test.dart:259:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///home/alvarothxsm/cuanly/test/widget_test.dart line 259
+The test description was:
+  DashboardMetricRow renders Tersedia, DP, Sold in 3 equal Expanded columns
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:08 +11 -3: /home/alvarothxsm/cuanly/test/widget_test.dart: DashboardMetricRow renders Tersedia, DP, Sold in 3 equal Expanded columns [E]
+  Test failed. See exception logs above.
+  The test description was: DashboardMetricRow renders Tersedia, DP, Sold in 3 equal Expanded columns
+  
+00:08 +11 -3: /home/alvarothxsm/cuanly/test/widget_test.dart: Beranda cards, chart, and nav render without overflow on compact mobile
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: null
+  Actual: FlutterError:<A RenderFlex overflowed by 10.0 pixels on the bottom.>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///home/alvarothxsm/cuanly/test/widget_test.dart:365:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1968:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///home/alvarothxsm/cuanly/test/widget_test.dart line 365
+The test description was:
+  Beranda cards, chart, and nav render without overflow on compact mobile
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:08 +11 -4: /home/alvarothxsm/cuanly/test/widget_test.dart: Beranda cards, chart, and nav render without overflow on compact mobile [E]
+  Test failed. See exception logs above.
+  The test description was: Beranda cards, chart, and nav render without overflow on compact mobile
+  
+00:08 +11 -4: Some tests failed.
+
+Failing tests:
+  /home/alvarothxsm/cuanly/test/widget_test.dart: Beranda cards, chart, and nav render without overflow on compact mobile
+  /home/alvarothxsm/cuanly/test/widget_test.dart: DashboardMetricRow renders Tersedia, DP, Sold in 3 equal Expanded columns
+  /home/alvarothxsm/cuanly/test/widget_test.dart: Floating bottom nav switches between all main tabs
+  /home/alvarothxsm/cuanly/test/widget_test.dart: Profil shows Keluar and resets to Login after confirmation

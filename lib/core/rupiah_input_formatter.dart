@@ -1,5 +1,7 @@
 import 'package:flutter/services.dart';
 
+final _nonDigits = RegExp(r'\D');
+
 /// Formats digits as `1.250.000` while typing and keeps the amount as an int.
 class RupiahInputFormatter extends TextInputFormatter {
   const RupiahInputFormatter();
@@ -9,7 +11,7 @@ class RupiahInputFormatter extends TextInputFormatter {
     TextEditingValue oldValue,
     TextEditingValue newValue,
   ) {
-    final digits = newValue.text.replaceAll(RegExp(r'\D'), '');
+    final digits = newValue.text.replaceAll(_nonDigits, '');
     if (digits.isEmpty) return const TextEditingValue();
 
     final normalized = digits.replaceFirst(RegExp(r'^0+(?=\d)'), '');
@@ -30,9 +32,10 @@ String formatRupiahDigits(int value) {
     buffer.write(digits[i]);
     if (remaining > 1 && remaining % 3 == 1) buffer.write('.');
   }
-  return value < 0 ? '-${buffer.toString()}' : buffer.toString();
+  final grouped = buffer.toString();
+  return value < 0 ? '-$grouped' : grouped;
 }
 
 /// Reads a formatted rupiah string back into an integer.
 int parseRupiah(String value) =>
-    int.tryParse(value.replaceAll(RegExp(r'\D'), '')) ?? 0;
+    int.tryParse(value.replaceAll(_nonDigits, '')) ?? 0;

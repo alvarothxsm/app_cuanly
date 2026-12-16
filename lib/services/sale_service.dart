@@ -24,23 +24,25 @@ class SaleService {
   Future<void> recordSale(Product product, {DateTime? date}) async {
     final saleDate = date ?? DateTime.now();
     _requireUserId();
-
-    final newStock = product.stock > 0 ? product.stock - 1 : 0;
-    if (product.purchasePrice <= 0) {
-      logCuanlyWarning(
-        'Modal/HPP produk "${product.name}" bernilai 0. '
-        'Periksa kolom products.purchase_price agar HPP transaksi benar.',
-      );
+    if (product.stock <= 0) {
+      throw const SaleSaveException('Stok produk sudah habis.');
     }
+
+    final newStock = product.stock - 1;
+    final soldOut = newStock == 0;
+    final newStatus = soldOut ? ProductStatus.sold : ProductStatus.available;
+    _requirePurchasePrice(product);
 
     if (!isSupabaseConfigured) {
       await const ProductService().updateSaleState(
         id: product.id,
         stock: newStock,
-        status: ProductStatus.sold,
-        clearImage: true,
+        status: newStatus,
+        clearImage: soldOut,
       );
-      await const ProductService().deleteProductImage(product.imageUrl);
+      if (soldOut) {
+        await const ProductService().deleteProductImage(product.imageUrl);
+      }
       return;
     }
 
@@ -88,21 +90,20 @@ class SaleService {
       await const ProductService().updateSaleState(
         id: product.id,
         stock: newStock,
-        status: ProductStatus.sold,
-        clearImage: true,
+        status: newStatus,
+        clearImage: soldOut,
       );
     } catch (error) {
       await _deleteInsertedTransaction(insertedTransactionId);
-      final detail = error is ProductSaveException
-          ? error.message
-          : error.toString();
       throw SaleSaveException(
-        '$detail Transaksi penjualan dibatalkan agar stok dan laporan '
+        '${_productErrorDetail(error)} Transaksi penjualan dibatalkan agar stok dan laporan '
         'tetap konsisten.',
       );
     }
 
-    await const ProductService().deleteProductImage(product.imageUrl);
+    if (soldOut) {
+      await const ProductService().deleteProductImage(product.imageUrl);
+    }
     ReportService.clearCache();
   }
 
@@ -128,8 +129,14 @@ class SaleService {
     final dpDate = date ?? DateTime.now();
     _requireUserId();
 
+    if (product.stock <= 0) {
+      throw const SaleSaveException('Stok produk sudah habis.');
+    }
+
+    _requirePurchasePrice(product);
+
     final remaining = product.price - downPayment;
-    final newStock = product.stock > 1 ? product.stock - 1 : 0;
+    final newStock = product.stock - 1;
 
     if (!isSupabaseConfigured) {
       await const ProductService().updateSaleState(
@@ -151,8 +158,9 @@ class SaleService {
           .from('transactions')
           .insert({
             'month': formatMonthYearId(dpDate),
-            'revenue': product.price,
-            'cogs': product.purchasePrice,
+            // Penjualan dan HPP baru dicatat saat DP lunas.
+            'revenue': 0,
+            'cogs': 0,
             'expense': 0,
             'dp_received': downPayment,
             'dp_outstanding': remaining,
@@ -198,11 +206,8 @@ class SaleService {
       );
     } catch (error) {
       await _deleteInsertedTransaction(insertedTransactionId);
-      final detail = error is ProductSaveException
-          ? error.message
-          : error.toString();
       throw SaleSaveException(
-        '$detail Transaksi DP dibatalkan agar stok dan status produk '
+        '${_productErrorDetail(error)} Transaksi DP dibatalkan agar stok dan status produk '
         'tetap konsisten.',
       );
     }
@@ -232,24 +237,36 @@ class SaleService {
 
     final paymentDate = date ?? DateTime.now();
     _requireUserId();
+    if (amount == remaining) _requirePurchasePrice(product);
 
     final newRemaining = remaining - amount;
     final newPaid = product.dpPaid + amount;
     final settled = newRemaining == 0;
+    // Stok sudah dikurangi saat DP dicatat, jadi sisa unit tetap bisa dijual.
+    final backOnSale = settled && product.stock > 0;
+    final soldOut = settled && product.stock <= 0;
 
     await const ProductService().updateSaleState(
       id: product.id,
-      stock: settled ? 0 : product.stock,
-      status: settled ? ProductStatus.sold : ProductStatus.dp,
-      dpPaid: newPaid,
+      stock: product.stock,
+      status: backOnSale
+          ? ProductStatus.available
+          : soldOut
+          ? ProductStatus.sold
+          : ProductStatus.dp,
+      dpPaid: backOnSale ? 0 : newPaid,
       dpRemaining: newRemaining,
-      customerName: (customerName ?? product.customerName).trim(),
-      customerPhone: (customerPhone ?? product.customerPhone).trim(),
+      customerName: backOnSale
+          ? ''
+          : (customerName ?? product.customerName).trim(),
+      customerPhone: backOnSale
+          ? ''
+          : (customerPhone ?? product.customerPhone).trim(),
       dpDueDate: dueDate ?? product.dpDueDate,
-      clearImage: settled,
+      clearImage: soldOut,
     );
     if (!isSupabaseConfigured) {
-      if (settled) {
+      if (soldOut) {
         await const ProductService().deleteProductImage(product.imageUrl);
       }
       return;
@@ -262,7 +279,7 @@ class SaleService {
         remaining: newRemaining,
         date: paymentDate,
       );
-      if (settled) {
+      if (soldOut) {
         await const ProductService().deleteProductImage(product.imageUrl);
       }
     } catch (error) {
@@ -283,10 +300,9 @@ class SaleService {
           '$rollbackError',
         );
       }
-      final detail = error is SaleSaveException
-          ? error.message
-          : error.toString();
-      throw SaleSaveException('$detail Perubahan status produk dikembalikan.');
+      throw SaleSaveException(
+        '${_errorDetail(error)} Perubahan status produk dikembalikan.',
+      );
     }
     ReportService.clearCache();
   }
@@ -301,6 +317,8 @@ class SaleService {
     }
   }
 
+  /// Saves DP progress. Revenue and HPP are recorded once, on the date the
+  /// DP is fully paid.
   Future<void> _updateDpTransaction({
     required Product product,
     required int totalPaid,
@@ -308,54 +326,54 @@ class SaleService {
     required DateTime date,
   }) async {
     final note = 'DP ${product.name}';
+    Object? saleId;
     try {
-      final rows = await supabase
+      final found = await supabase
           .from('transactions')
-          .select('id')
+          .select('id,revenue')
           .eq('note', note)
           .gt('dp_outstanding', 0)
           .order('created_at', ascending: false)
           .limit(1);
-      final matches = (rows as List).cast<Map<String, dynamic>>();
-      if (matches.isNotEmpty) {
-        final updated = await supabase
-            .from('transactions')
-            .update({'dp_received': totalPaid, 'dp_outstanding': remaining})
-            .eq('id', matches.first['id'])
-            .select('id');
-        if (updated.isEmpty) {
-          throw SaleSaveException(
-            describeAffectedZeroRows(
-              action: 'memperbarui transaksi DP',
-              table: 'transactions',
-            ),
-          );
-        }
+      final matches = (found as List).cast<Map<String, dynamic>>();
+      // Data DP lama sudah mencatat penjualan di awal; jangan dihitung lagi.
+      final alreadyCounted =
+          matches.isNotEmpty && ((matches.first['revenue'] as num?) ?? 0) > 0;
+
+      if (remaining == 0 && !alreadyCounted) {
+        saleId = await _insertDpRow(
+          date: date,
+          note: 'Penjualan ${product.name}',
+          revenue: totalPaid,
+          cogs: product.purchasePrice,
+        );
+      }
+
+      if (matches.isEmpty) {
+        await _insertDpRow(
+          date: date,
+          note: note,
+          dpReceived: totalPaid,
+          dpOutstanding: remaining,
+        );
         return;
       }
 
-      final inserted = await supabase
+      final updated = await supabase
           .from('transactions')
-          .insert({
-            'month': formatMonthYearId(date),
-            'revenue': 0,
-            'cogs': 0,
-            'expense': 0,
-            'dp_received': totalPaid,
-            'dp_outstanding': remaining,
-            'note': 'Pembayaran DP ${product.name}',
-            'created_at': date.toUtc().toIso8601String(),
-          })
+          .update({'dp_received': totalPaid, 'dp_outstanding': remaining})
+          .eq('id', matches.first['id'])
           .select('id');
-      if (inserted.isEmpty) {
+      if (updated.isEmpty) {
         throw SaleSaveException(
           describeAffectedZeroRows(
-            action: 'mencatat transaksi pembayaran DP',
+            action: 'memperbarui transaksi DP',
             table: 'transactions',
           ),
         );
       }
     } on PostgrestException catch (error) {
+      await _deleteInsertedTransaction(saleId);
       throw SaleSaveException(
         describeSupabaseError(
           error,
@@ -364,7 +382,49 @@ class SaleService {
           expectedColumns: transactionTableColumns,
         ),
       );
+    } catch (error) {
+      await _deleteInsertedTransaction(saleId);
+      rethrow;
     }
+  }
+
+  Future<Object?> _insertDpRow({
+    required DateTime date,
+    required String note,
+    int revenue = 0,
+    int cogs = 0,
+    int dpReceived = 0,
+    int dpOutstanding = 0,
+  }) async {
+    final rows = await supabase
+        .from('transactions')
+        .insert({
+          'month': formatMonthYearId(date),
+          'revenue': revenue,
+          'cogs': cogs,
+          'expense': 0,
+          'dp_received': dpReceived,
+          'dp_outstanding': dpOutstanding,
+          'note': note,
+          'created_at': date.toUtc().toIso8601String(),
+        })
+        .select('id');
+    if (rows.isEmpty) {
+      throw SaleSaveException(
+        describeAffectedZeroRows(
+          action: 'mencatat transaksi pembayaran DP',
+          table: 'transactions',
+        ),
+      );
+    }
+    return rows.first['id'];
+  }
+
+  void _requirePurchasePrice(Product product) {
+    if (!isSupabaseConfigured || product.purchasePrice > 0) return;
+    throw const SaleSaveException(
+      'Harga beli (modal) belum diisi. Buka menu > lalu Edit produk.',
+    );
   }
 
   Future<void> _deleteInsertedTransaction(Object? id) async {
@@ -386,6 +446,12 @@ class SaleService {
     }
   }
 }
+
+String _productErrorDetail(Object error) =>
+    error is ProductSaveException ? error.message : error.toString();
+
+String _errorDetail(Object error) =>
+    error is SaleSaveException ? error.message : error.toString();
 
 int _dpRemaining(Product product) {
   final raw = product.dpRemaining > 0

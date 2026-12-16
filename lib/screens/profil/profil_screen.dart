@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_colors.dart';
+import '../../core/theme_controller.dart';
 import '../../services/auth_service.dart';
 import '../../widgets/floating_bottom_nav.dart';
 import '../../widgets/ui_helpers.dart';
 import '../auth/login_screen.dart';
+import 'business_profile_screen.dart';
 
 class ProfilScreen extends StatefulWidget {
   const ProfilScreen({super.key});
@@ -24,30 +26,30 @@ class _ProfilScreenState extends State<ProfilScreen> {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          backgroundColor: AppColors.white,
+          backgroundColor: context.appColors.surface,
           surfaceTintColor: AppColors.transparent,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(24),
           ),
-          icon: const Icon(
+          icon: Icon(
             Icons.logout_rounded,
-            color: AppColors.blue600,
+            color: context.appColors.blue600,
             size: 30,
           ),
-          title: const Text(
+          title: Text(
             'Keluar akun',
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: AppColors.textPrimary,
+              color: context.appColors.textPrimary,
               fontSize: 18,
               fontWeight: FontWeight.w800,
             ),
           ),
-          content: const Text(
+          content: Text(
             'Yakin ingin keluar dari akun?',
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: AppColors.blue500,
+              color: context.appColors.blue500,
               fontSize: 14,
               height: 1.5,
               fontWeight: FontWeight.w500,
@@ -63,7 +65,7 @@ class _ProfilScreenState extends State<ProfilScreen> {
             ElevatedButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.blue600,
+                backgroundColor: context.appColors.blue600,
                 foregroundColor: AppColors.white,
                 elevation: 0,
                 minimumSize: const Size(104, 44),
@@ -138,7 +140,7 @@ class _ProfilScreenState extends State<ProfilScreen> {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.appColors.background,
       body: SafeArea(
         bottom: false,
         child: SingleChildScrollView(
@@ -183,14 +185,18 @@ class _ProfilScreenState extends State<ProfilScreen> {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(28),
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppColors.blue700, AppColors.blue600, AppColors.blue500],
+          colors: [
+            AppColors.brandBlue700,
+            AppColors.brandBlue600,
+            AppColors.brandBlue500,
+          ],
         ),
         boxShadow: [
           BoxShadow(
-            color: AppColors.blue600.withValues(alpha: 0.28),
+            color: context.appColors.blue600.withValues(alpha: 0.28),
             blurRadius: 28,
             offset: const Offset(0, 14),
           ),
@@ -330,7 +336,23 @@ class _ProfilScreenState extends State<ProfilScreen> {
             icon: Icons.storefront_outlined,
             label: 'Profil usaha',
             subtitle: displayName,
-            onTap: () => _placeholder('Halaman profil usaha segera dibuat'),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const BusinessProfileScreen(),
+              ),
+            ),
+          ),
+          const _MenuDivider(),
+          _MenuRow(
+            icon: ThemeController.isDark
+                ? Icons.dark_mode_rounded
+                : Icons.light_mode_rounded,
+            label: 'Mode gelap',
+            subtitle: ThemeController.isDark ? 'Aktif' : 'Nonaktif',
+            onTap: () async {
+              await ThemeController.setDark(!ThemeController.isDark);
+              if (mounted) setState(() {});
+            },
           ),
           const _MenuDivider(),
           _MenuRow(
@@ -380,8 +402,8 @@ class _MenuRow extends StatelessWidget {
                 children: [
                   Text(
                     label,
-                    style: const TextStyle(
-                      color: AppColors.textPrimary,
+                    style: TextStyle(
+                      color: context.appColors.textPrimary,
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
                     ),
@@ -392,8 +414,8 @@ class _MenuRow extends StatelessWidget {
                       subtitle!,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.blue500,
+                      style: TextStyle(
+                        color: context.appColors.blue500,
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
                       ),
@@ -403,9 +425,9 @@ class _MenuRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            const Icon(
+            Icon(
               Icons.chevron_right_rounded,
-              color: AppColors.blue300,
+              color: context.appColors.blue300,
               size: 20,
             ),
           ],

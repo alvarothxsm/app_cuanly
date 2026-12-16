@@ -73,10 +73,10 @@ class DashboardAttentionList extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Perlu perhatian',
           style: TextStyle(
-            color: AppColors.textPrimary,
+            color: context.appColors.textPrimary,
             fontSize: 16,
             fontWeight: FontWeight.w700,
             letterSpacing: -0.2,
@@ -86,12 +86,12 @@ class DashboardAttentionList extends StatelessWidget {
         Container(
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-            color: AppColors.white,
+            color: context.appColors.surface,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.blue100),
-            boxShadow: const [
+            border: Border.all(color: context.appColors.blue100),
+            boxShadow: [
               BoxShadow(
-                color: AppColors.shadow,
+                color: context.appColors.shadow,
                 blurRadius: 20,
                 offset: Offset(0, 8),
               ),
@@ -105,10 +105,10 @@ class DashboardAttentionList extends StatelessWidget {
                 subtitle: 'Cek stok produk yang hampir habis',
                 onTap: onLowStockTap,
               ),
-              const Divider(
+              Divider(
                 height: 1,
                 thickness: 1,
-                color: AppColors.blue100,
+                color: context.appColors.blue100,
                 indent: 16,
                 endIndent: 16,
               ),
@@ -147,16 +147,19 @@ class _StatusMetricCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Kartu ikut meninggi saat pengguna memperbesar ukuran huruf.
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
+    final extraHeight = textScale > 1 ? (textScale - 1) * 50 : 0.0;
     return SizedBox(
-      height: 108,
+      height: 108 + extraHeight,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: AppColors.white,
+          color: context.appColors.surface,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColors.blue100),
-          boxShadow: const [
+          border: Border.all(color: context.appColors.blue100),
+          boxShadow: [
             BoxShadow(
-              color: AppColors.shadow,
+              color: context.appColors.shadow,
               blurRadius: 20,
               offset: Offset(0, 8),
             ),
@@ -179,8 +182,8 @@ class _StatusMetricCard extends StatelessWidget {
                     size: 38,
                     iconSize: 19,
                     radius: 12,
-                    background: AppColors.blue100,
-                    foreground: AppColors.blue600,
+                    background: context.appColors.blue100,
+                    foreground: context.appColors.blue600,
                   ),
                   const SizedBox(height: 6),
                   FittedBox(
@@ -191,8 +194,8 @@ class _StatusMetricCard extends StatelessWidget {
                       textAlign: TextAlign.center,
                       maxLines: 1,
                       softWrap: false,
-                      style: const TextStyle(
-                        color: AppColors.textPrimary,
+                      style: TextStyle(
+                        color: context.appColors.textPrimary,
                         fontSize: 26,
                         height: 1.1,
                         fontWeight: FontWeight.w600,
@@ -210,8 +213,8 @@ class _StatusMetricCard extends StatelessWidget {
                       textAlign: TextAlign.center,
                       maxLines: 1,
                       softWrap: false,
-                      style: const TextStyle(
-                        color: AppColors.blue700,
+                      style: TextStyle(
+                        color: context.appColors.blue700,
                         fontSize: 13,
                         height: 1.1,
                         fontWeight: FontWeight.w500,
@@ -257,8 +260,8 @@ class _Attention extends StatelessWidget {
                 size: 36,
                 iconSize: 18,
                 radius: 11,
-                background: AppColors.blue100,
-                foreground: AppColors.blue600,
+                background: context.appColors.blue100,
+                foreground: context.appColors.blue600,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -270,8 +273,8 @@ class _Attention extends StatelessWidget {
                       title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.textPrimary,
+                      style: TextStyle(
+                        color: context.appColors.textPrimary,
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                       ),
@@ -281,8 +284,8 @@ class _Attention extends StatelessWidget {
                       subtitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
+                      style: TextStyle(
+                        color: context.appColors.textSecondary,
                         fontSize: 13,
                         fontWeight: FontWeight.w400,
                       ),
@@ -291,9 +294,9 @@ class _Attention extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              const Icon(
+              Icon(
                 Icons.chevron_right_rounded,
-                color: AppColors.blue300,
+                color: context.appColors.blue300,
                 size: 20,
               ),
             ],

@@ -6,6 +6,9 @@ import '../core/supabase_client.dart';
 class AuthService {
   const AuthService();
 
+  static const _networkErrorMessage =
+      'Tidak bisa terhubung. Periksa koneksi internet lalu coba lagi.';
+
   bool get isConfigured => isSupabaseConfigured;
   Session? get currentSession =>
       isConfigured ? supabase.auth.currentSession : null;
@@ -87,24 +90,22 @@ class AuthService {
           raw.contains('signup is disabled')) {
         return 'Pendaftaran sedang tidak tersedia. Coba lagi nanti.';
       }
-      if (_looksLikeNetworkError(raw)) {
-        return 'Tidak bisa terhubung. Periksa koneksi internet lalu coba lagi.';
-      }
+      if (_looksLikeNetworkError(raw)) return _networkErrorMessage;
       return 'Terjadi kendala saat memproses akun. Coba lagi.';
     }
 
     if (_looksLikeNetworkError(error.toString().toLowerCase())) {
-      return 'Tidak bisa terhubung. Periksa koneksi internet lalu coba lagi.';
+      return _networkErrorMessage;
     }
     return 'Terjadi kendala. Coba lagi.';
   }
 
-  static bool _looksLikeNetworkError(String raw) {
-    return raw.contains('network') ||
-        raw.contains('socket') ||
-        raw.contains('connection') ||
-        raw.contains('failed host lookup') ||
-        raw.contains('failed to fetch') ||
-        raw.contains('timeout');
-  }
+  static bool _looksLikeNetworkError(String raw) => const [
+    'network',
+    'socket',
+    'connection',
+    'failed host lookup',
+    'failed to fetch',
+    'timeout',
+  ].any(raw.contains);
 }

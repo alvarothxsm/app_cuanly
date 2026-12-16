@@ -10,16 +10,10 @@ class ReportHeroCard extends StatelessWidget {
     super.key,
     required this.month,
     required this.netProfit,
-    required this.revenueLabel,
-    required this.cogsLabel,
-    required this.expenseLabel,
   });
 
   final String month;
   final int netProfit;
-  final String revenueLabel;
-  final String cogsLabel;
-  final String expenseLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -28,14 +22,18 @@ class ReportHeroCard extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(28),
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppColors.blue700, AppColors.blue600, AppColors.blue500],
+          colors: [
+            AppColors.brandBlue700,
+            AppColors.brandBlue600,
+            AppColors.brandBlue500,
+          ],
         ),
         boxShadow: [
           BoxShadow(
-            color: AppColors.blue600.withValues(alpha: 0.28),
+            color: context.appColors.blue600.withValues(alpha: 0.28),
             blurRadius: 28,
             offset: const Offset(0, 14),
           ),
@@ -102,22 +100,6 @@ class ReportHeroCard extends StatelessWidget {
               fontWeight: FontWeight.w500,
             ),
           ),
-          const SizedBox(height: 20),
-          Row(
-            children: [
-              Expanded(
-                child: _MiniBox(label: 'Penjualan', value: revenueLabel),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _MiniBox(label: 'HPP', value: cogsLabel),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _MiniBox(label: 'Biaya', value: expenseLabel),
-              ),
-            ],
-          ),
         ],
       ),
     );
@@ -134,51 +116,6 @@ class ReportHeroCard extends StatelessWidget {
         ),
       ),
       child: child,
-    );
-  }
-}
-
-class _MiniBox extends StatelessWidget {
-  const _MiniBox({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
-      decoration: BoxDecoration(
-        color: AppColors.white.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: AppColors.white.withValues(alpha: 0.70),
-              fontSize: 11,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: AppColors.white,
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-              fontFeatures: [FontFeature.tabularFigures()],
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

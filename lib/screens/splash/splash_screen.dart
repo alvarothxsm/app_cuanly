@@ -28,10 +28,10 @@ class _SplashScreenState extends State<SplashScreen>
   ];
 
   static const List<Color> _shardColors = [
-    AppColors.navy,
-    AppColors.primary,
-    AppColors.teal,
-    AppColors.tealDark,
+    AppColors.brandBlue900,
+    AppColors.brandBlue600,
+    AppColors.brandBlue500,
+    AppColors.brandBlue500,
   ];
 
   static const double _emblemSize = 104;

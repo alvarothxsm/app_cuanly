@@ -68,7 +68,7 @@ class FloatingBottomNav extends StatelessWidget {
                 borderRadius: BorderRadius.circular(999),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.blue600.withValues(alpha: 0.12),
+                    color: context.appColors.blue600.withValues(alpha: 0.12),
                     blurRadius: 24,
                     offset: const Offset(0, 8),
                   ),
@@ -84,14 +84,18 @@ class FloatingBottomNav extends StatelessWidget {
                       // Base translucent fill so content behind shows through.
                       Positioned.fill(
                         child: ColoredBox(
-                          color: AppColors.white.withValues(alpha: 0.90),
+                          color: context.appColors.surface.withValues(
+                            alpha: 0.90,
+                          ),
                         ),
                       ),
                       DecoratedBox(
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(999),
                           border: Border.all(
-                            color: AppColors.blue200.withValues(alpha: 0.75),
+                            color: context.appColors.blue200.withValues(
+                              alpha: 0.75,
+                            ),
                             width: 1.2,
                           ),
                         ),
@@ -144,8 +148,8 @@ class _FloatingNavSlot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = selected
-        ? AppColors.primary
-        : AppColors.blue700.withValues(alpha: 0.72);
+        ? context.appColors.primary
+        : context.appColors.blue700.withValues(alpha: 0.72);
     final badge = (item.badge == null || item.badge!.isEmpty)
         ? null
         : item.badge;
@@ -159,18 +163,22 @@ class _FloatingNavSlot extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(999),
-          splashColor: AppColors.primary.withValues(alpha: 0.06),
-          highlightColor: AppColors.primary.withValues(alpha: 0.04),
+          splashColor: context.appColors.primary.withValues(alpha: 0.06),
+          highlightColor: context.appColors.primary.withValues(alpha: 0.04),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 240),
             curve: Curves.easeOutCubic,
             margin: const EdgeInsets.symmetric(horizontal: 2),
             padding: const EdgeInsets.symmetric(horizontal: 4),
             decoration: BoxDecoration(
-              color: selected ? AppColors.navActiveTint : AppColors.transparent,
+              color: selected
+                  ? context.appColors.navActiveTint
+                  : AppColors.transparent,
               borderRadius: BorderRadius.circular(999),
               border: selected
-                  ? Border.all(color: AppColors.blue200.withValues(alpha: 0.85))
+                  ? Border.all(
+                      color: context.appColors.blue200.withValues(alpha: 0.85),
+                    )
                   : null,
             ),
             child: Column(

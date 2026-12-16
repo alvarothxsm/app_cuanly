@@ -24,12 +24,12 @@ class AppCard extends StatelessWidget {
       width: double.infinity,
       padding: padding,
       decoration: BoxDecoration(
-        color: color ?? AppColors.surface,
+        color: color ?? context.appColors.surface,
         borderRadius: BorderRadius.circular(radius),
         border: border,
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
-            color: AppColors.shadow,
+            color: context.appColors.shadow,
             blurRadius: 24,
             offset: Offset(0, 8),
           ),
@@ -63,8 +63,8 @@ class SectionCard extends StatelessWidget {
         children: [
           Text(
             title,
-            style: const TextStyle(
-              color: AppColors.textPrimary,
+            style: TextStyle(
+              color: context.appColors.textPrimary,
               fontSize: 16,
               fontWeight: FontWeight.w700,
             ),
@@ -73,8 +73,8 @@ class SectionCard extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               subtitle,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
+              style: TextStyle(
+                color: context.appColors.textSecondary,
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
               ),
@@ -116,7 +116,9 @@ class InfoRow extends StatelessWidget {
           child: Text(
             label,
             style: TextStyle(
-              color: bold ? AppColors.textPrimary : AppColors.textSecondary,
+              color: bold
+                  ? context.appColors.textPrimary
+                  : context.appColors.textSecondary,
               fontSize: 13,
               fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
             ),
@@ -172,7 +174,7 @@ class MiniStatCard extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              color: titleColor ?? AppColors.textSecondary,
+              color: titleColor ?? context.appColors.textSecondary,
               fontSize: 12,
               fontWeight: FontWeight.w500,
             ),
@@ -183,7 +185,7 @@ class MiniStatCard extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              color: valueColor ?? AppColors.textPrimary,
+              color: valueColor ?? context.appColors.textPrimary,
               fontSize: 18,
               fontWeight: FontWeight.w800,
               letterSpacing: -0.2,
@@ -221,8 +223,8 @@ class EmptyStateCard extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: AppColors.textPrimary,
+              style: TextStyle(
+                color: context.appColors.textPrimary,
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
               ),
@@ -232,8 +234,8 @@ class EmptyStateCard extends StatelessWidget {
               Text(
                 subtitle,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
+                style: TextStyle(
+                  color: context.appColors.textSecondary,
                   fontSize: 12,
                   height: 1.4,
                 ),
@@ -251,8 +253,8 @@ class IconTile extends StatelessWidget {
   final double size;
   final double iconSize;
   final double radius;
-  final Color background;
-  final Color foreground;
+  final Color? background;
+  final Color? foreground;
 
   const IconTile({
     super.key,
@@ -260,8 +262,8 @@ class IconTile extends StatelessWidget {
     this.size = 44,
     this.iconSize = 21,
     this.radius = 14,
-    this.background = AppColors.blue100,
-    this.foreground = AppColors.primary,
+    this.background,
+    this.foreground,
   });
 
   @override
@@ -270,10 +272,14 @@ class IconTile extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: background,
+        color: background ?? context.appColors.blue100,
         borderRadius: BorderRadius.circular(radius),
       ),
-      child: Icon(icon, color: foreground, size: iconSize),
+      child: Icon(
+        icon,
+        color: foreground ?? context.appColors.primary,
+        size: iconSize,
+      ),
     );
   }
 }
@@ -402,10 +408,10 @@ class _ShimmerBoxState extends State<ShimmerBox>
             gradient: LinearGradient(
               begin: Alignment(-1.5 + t * 3, 0),
               end: Alignment(-0.5 + t * 3, 0),
-              colors: const [
-                AppColors.blue100,
-                AppColors.blue50,
-                AppColors.blue100,
+              colors: [
+                context.appColors.blue100,
+                context.appColors.blue50,
+                context.appColors.blue100,
               ],
             ),
           ),

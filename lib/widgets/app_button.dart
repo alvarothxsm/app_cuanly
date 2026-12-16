@@ -42,7 +42,7 @@ class _AppButtonState extends State<AppButton> {
     );
     final foreground =
         widget.foregroundColor ??
-        (widget.outlined ? AppColors.blue700 : AppColors.white);
+        (widget.outlined ? context.appColors.blue700 : AppColors.white);
     final child = widget.isLoading
         ? Row(
             mainAxisSize: MainAxisSize.min,
@@ -94,9 +94,9 @@ class _AppButtonState extends State<AppButton> {
       button = OutlinedButton(
         onPressed: action,
         style: OutlinedButton.styleFrom(
-          backgroundColor: AppColors.white,
+          backgroundColor: context.appColors.surface,
           foregroundColor: foreground,
-          side: const BorderSide(color: AppColors.blue200),
+          side: BorderSide(color: context.appColors.blue200),
           shape: shape,
           textStyle: const TextStyle(fontSize: 15),
         ),
@@ -106,16 +106,16 @@ class _AppButtonState extends State<AppButton> {
       final decoration = BoxDecoration(
         color: widget.backgroundColor,
         gradient: widget.backgroundColor == null
-            ? const LinearGradient(
+            ? LinearGradient(
                 begin: Alignment.centerLeft,
                 end: Alignment.centerRight,
-                colors: [AppColors.blue600, AppColors.blue500],
+                colors: [AppColors.brandBlue600, AppColors.brandBlue500],
               )
             : null,
         borderRadius: BorderRadius.circular(widget.borderRadius),
         boxShadow: [
           BoxShadow(
-            color: AppColors.blue600.withValues(alpha: 0.22),
+            color: AppColors.brandBlue600.withValues(alpha: 0.22),
             blurRadius: 18,
             offset: const Offset(0, 8),
           ),

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'core/app_colors.dart';
 import 'core/app_data_refresh.dart';
 import 'core/app_theme.dart';
+import 'core/theme_controller.dart';
 import 'screens/beranda/beranda_screen.dart';
 import 'screens/laporan/laporan_screen.dart';
 import 'screens/produk/produk_list_screen.dart';
@@ -16,11 +17,18 @@ class CuanlyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Cuanly',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
-      home: const SplashScreen(),
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: ThemeController.mode,
+      builder: (context, themeMode, _) {
+        return MaterialApp(
+          title: 'Cuanly',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          themeMode: themeMode,
+          home: const SplashScreen(),
+        );
+      },
     );
   }
 }
@@ -93,7 +101,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
         : (_openDpCount > 9 ? '9+' : '$_openDpCount');
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.appColors.background,
       extendBody: true,
       body: IndexedStack(index: _currentIndex, children: _pages),
       bottomNavigationBar: FloatingBottomNav(

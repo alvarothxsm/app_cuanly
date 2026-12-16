@@ -48,8 +48,11 @@ class _BerandaScreenState extends State<BerandaScreen> {
     super.dispose();
   }
 
-  void _reload() =>
-      setState(() => _future = _service.fetchDashboard(forceRefresh: true));
+  void _reload() {
+    setState(() {
+      _future = _service.fetchDashboard(forceRefresh: true);
+    });
+  }
 
   void _snack(String msg) =>
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
@@ -129,7 +132,7 @@ class _BerandaScreenState extends State<BerandaScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.blue50,
+      backgroundColor: context.appColors.blue50,
       body: SafeArea(
         bottom: false,
         child: FutureBuilder<DashboardSummary>(
@@ -149,7 +152,7 @@ class _BerandaScreenState extends State<BerandaScreen> {
             }
             final d = snap.data!;
             return RefreshIndicator(
-              color: AppColors.primary,
+              color: context.appColors.primary,
               onRefresh: () async => _reload(),
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
@@ -199,8 +202,8 @@ class _BerandaScreenState extends State<BerandaScreen> {
                 d.storeName,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AppColors.blue700,
+                style: TextStyle(
+                  color: context.appColors.blue700,
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
                 ),
@@ -214,14 +217,14 @@ class _BerandaScreenState extends State<BerandaScreen> {
                 width: 48,
                 height: 48,
                 decoration: BoxDecoration(
-                  color: AppColors.white,
+                  color: context.appColors.surface,
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: AppColors.blue200.withValues(alpha: 0.75),
+                    color: context.appColors.blue200.withValues(alpha: 0.75),
                   ),
-                  boxShadow: const [
+                  boxShadow: [
                     BoxShadow(
-                      color: AppColors.shadow,
+                      color: context.appColors.shadow,
                       blurRadius: 20,
                       offset: Offset(0, 6),
                     ),
@@ -230,9 +233,9 @@ class _BerandaScreenState extends State<BerandaScreen> {
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.notifications_none_rounded,
-                      color: AppColors.blue700,
+                      color: context.appColors.blue700,
                       size: 22,
                     ),
                     Positioned(
@@ -242,7 +245,7 @@ class _BerandaScreenState extends State<BerandaScreen> {
                         width: 8,
                         height: 8,
                         decoration: BoxDecoration(
-                          color: AppColors.primary,
+                          color: context.appColors.primary,
                           shape: BoxShape.circle,
                           border: Border.all(
                             color: AppColors.white,
@@ -302,14 +305,18 @@ class _HeaderProfileAvatar extends StatelessWidget {
         ? Text(
             initials!,
             maxLines: 1,
-            style: const TextStyle(
-              color: AppColors.blue700,
+            style: TextStyle(
+              color: context.appColors.blue700,
               fontSize: 15,
               fontWeight: FontWeight.w800,
               letterSpacing: -0.2,
             ),
           )
-        : const Icon(Icons.person_rounded, color: AppColors.blue600, size: 22);
+        : Icon(
+            Icons.person_rounded,
+            color: context.appColors.blue600,
+            size: 22,
+          );
 
     return Semantics(
       button: true,
@@ -326,15 +333,15 @@ class _HeaderProfileAvatar extends StatelessWidget {
             height: 48,
             padding: const EdgeInsets.all(2.5),
             decoration: BoxDecoration(
-              color: AppColors.white,
+              color: context.appColors.surface,
               shape: BoxShape.circle,
               border: Border.all(
-                color: AppColors.blue300.withValues(alpha: 0.75),
+                color: context.appColors.blue300.withValues(alpha: 0.75),
                 width: 1.4,
               ),
-              boxShadow: const [
+              boxShadow: [
                 BoxShadow(
-                  color: AppColors.shadow,
+                  color: context.appColors.shadow,
                   blurRadius: 20,
                   offset: Offset(0, 6),
                 ),
@@ -342,7 +349,7 @@ class _HeaderProfileAvatar extends StatelessWidget {
             ),
             child: ClipOval(
               child: ColoredBox(
-                color: AppColors.blue100,
+                color: context.appColors.blue100,
                 child: Center(
                   child: imageUrl != null
                       ? Image.network(
@@ -368,7 +375,9 @@ class _BerandaSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    // Scrollable agar kerangka tidak meluber di layar pendek.
+    return SingleChildScrollView(
+      physics: const NeverScrollableScrollPhysics(),
       padding: EdgeInsets.fromLTRB(
         20,
         0,

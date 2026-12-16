@@ -49,7 +49,7 @@ class DashboardHeroCard extends StatelessWidget {
     final months = _lastSixMonths;
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: AppColors.white,
+      backgroundColor: context.appColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -64,16 +64,16 @@ class DashboardHeroCard extends StatelessWidget {
                   ListTile(
                     title: Text(
                       _monthLabel(month),
-                      style: const TextStyle(
-                        color: AppColors.textPrimary,
+                      style: TextStyle(
+                        color: context.appColors.textPrimary,
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
                     trailing: _isSameMonth(month, selectedMonth)
-                        ? const Icon(
+                        ? Icon(
                             Icons.check_rounded,
-                            color: AppColors.blue600,
+                            color: context.appColors.blue600,
                           )
                         : null,
                     onTap: () {
@@ -98,14 +98,18 @@ class DashboardHeroCard extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(28),
         border: Border.all(color: AppColors.white.withValues(alpha: 0.14)),
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppColors.blue700, AppColors.blue600, AppColors.blue500],
+          colors: [
+            AppColors.brandBlue700,
+            AppColors.brandBlue600,
+            AppColors.brandBlue500,
+          ],
         ),
         boxShadow: [
           BoxShadow(
-            color: AppColors.blue600.withValues(alpha: 0.24),
+            color: context.appColors.blue600.withValues(alpha: 0.24),
             blurRadius: 28,
             offset: const Offset(0, 12),
           ),

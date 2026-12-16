@@ -122,15 +122,15 @@ class _RecordExpenseScreenState extends State<RecordExpenseScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.appColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: context.appColors.background,
         surfaceTintColor: AppColors.transparent,
         centerTitle: true,
-        title: const Text(
+        title: Text(
           'Catat Pengeluaran',
           style: TextStyle(
-            color: AppColors.textPrimary,
+            color: context.appColors.textPrimary,
             fontSize: 20,
             fontWeight: FontWeight.w800,
             letterSpacing: -0.3,
@@ -179,8 +179,8 @@ class _RecordExpenseScreenState extends State<RecordExpenseScreen> {
                   minLines: 2,
                   maxLines: 3,
                   textCapitalization: TextCapitalization.sentences,
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
+                  style: TextStyle(
+                    color: context.appColors.textPrimary,
                     fontSize: 14,
                   ),
                   decoration: const InputDecoration(
@@ -221,14 +221,18 @@ class _RecordExpenseScreenState extends State<RecordExpenseScreen> {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppColors.blue700, AppColors.blue600, AppColors.blue500],
+          colors: [
+            AppColors.brandBlue700,
+            AppColors.brandBlue600,
+            AppColors.brandBlue500,
+          ],
         ),
         boxShadow: [
           BoxShadow(
-            color: AppColors.blue600.withValues(alpha: 0.26),
+            color: context.appColors.blue600.withValues(alpha: 0.26),
             blurRadius: 26,
             offset: const Offset(0, 12),
           ),
@@ -341,8 +345,8 @@ class _RecordExpenseScreenState extends State<RecordExpenseScreen> {
   Widget _fieldLabel(String text) {
     return Text(
       text,
-      style: const TextStyle(
-        color: AppColors.textPrimary,
+      style: TextStyle(
+        color: context.appColors.textPrimary,
         fontSize: 13,
         fontWeight: FontWeight.w700,
       ),
@@ -368,16 +372,20 @@ class _QuickAmountChip extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
         decoration: BoxDecoration(
-          color: selected ? AppColors.blue100 : AppColors.white,
+          color: selected
+              ? context.appColors.blue100
+              : context.appColors.surface,
           borderRadius: BorderRadius.circular(999),
           border: Border.all(
-            color: selected ? AppColors.blue500 : AppColors.blue200,
+            color: selected
+                ? context.appColors.blue500
+                : context.appColors.blue200,
           ),
         ),
         child: Text(
           label,
-          style: const TextStyle(
-            color: AppColors.blue700,
+          style: TextStyle(
+            color: context.appColors.blue700,
             fontSize: 12,
             fontWeight: FontWeight.w700,
           ),
@@ -407,21 +415,23 @@ class _CategoryChip extends StatelessWidget {
         curve: Curves.easeOutCubic,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
         decoration: BoxDecoration(
-          color: selected ? null : AppColors.white,
+          color: selected ? null : context.appColors.surface,
           gradient: selected
-              ? const LinearGradient(
-                  colors: [AppColors.blue600, AppColors.blue500],
+              ? LinearGradient(
+                  colors: [AppColors.brandBlue600, AppColors.brandBlue500],
                 )
               : null,
           borderRadius: BorderRadius.circular(999),
           border: Border.all(
-            color: selected ? AppColors.blue600 : AppColors.blue200,
+            color: selected
+                ? context.appColors.blue600
+                : context.appColors.blue200,
           ),
         ),
         child: Text(
           label,
           style: TextStyle(
-            color: selected ? AppColors.white : AppColors.blue700,
+            color: selected ? AppColors.white : context.appColors.blue700,
             fontSize: 12,
             fontWeight: FontWeight.w700,
           ),

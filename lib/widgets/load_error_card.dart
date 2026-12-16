@@ -18,6 +18,7 @@ class LoadErrorCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final detailText = (detail ?? '').trim();
     return Padding(
       padding: const EdgeInsets.all(24),
       child: AppCard(
@@ -25,28 +26,28 @@ class LoadErrorCard extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
+            Icon(
               Icons.cloud_off_rounded,
-              color: AppColors.textSecondary,
+              color: context.appColors.textSecondary,
               size: 32,
             ),
             const SizedBox(height: 10),
             Text(
               title,
-              style: const TextStyle(
-                color: AppColors.textPrimary,
+              style: TextStyle(
+                color: context.appColors.textPrimary,
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: 6),
             Text(
-              (detail ?? '').trim().isEmpty
+              detailText.isEmpty
                   ? 'Periksa koneksi lalu coba lagi.'
-                  : detail!.trim(),
+                  : detailText,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
+              style: TextStyle(
+                color: context.appColors.textSecondary,
                 fontSize: 12,
                 height: 1.4,
               ),

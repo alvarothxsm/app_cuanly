@@ -36,7 +36,7 @@ class CuanlyLogo extends StatelessWidget {
         boxShadow: showShadow
             ? [
                 BoxShadow(
-                  color: AppColors.navy.withValues(alpha: 0.24),
+                  color: context.appColors.navy.withValues(alpha: 0.24),
                   blurRadius: size * 0.34,
                   offset: Offset(0, size * 0.14),
                 ),
@@ -56,7 +56,7 @@ class CuanlyLogo extends StatelessWidget {
                 painter: _DocumentPainter(
                   fold: size * 0.13,
                   radius: size * 0.10,
-                  shadowColor: AppColors.navy.withValues(alpha: 0.20),
+                  shadowColor: context.appColors.navy.withValues(alpha: 0.20),
                   foldColor: CuanlyLogo.documentFoldColor,
                   edgeColor: CuanlyLogo.documentFoldColor,
                 ),

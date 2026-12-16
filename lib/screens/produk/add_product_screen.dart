@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/app_colors.dart';
 import '../../core/app_data_refresh.dart';
 import '../../core/rupiah_input_formatter.dart';
+import '../../core/supabase_diagnostics.dart';
 import '../../services/product_service.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_date_field.dart';
@@ -146,15 +147,15 @@ class _AddProductScreenState extends State<AddProductScreen> {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          backgroundColor: AppColors.white,
+          backgroundColor: context.appColors.surface,
           surfaceTintColor: AppColors.transparent,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(24),
           ),
-          title: const Text(
+          title: Text(
             'Kategori baru',
             style: TextStyle(
-              color: AppColors.textPrimary,
+              color: context.appColors.textPrimary,
               fontSize: 18,
               fontWeight: FontWeight.w800,
             ),
@@ -163,7 +164,10 @@ class _AddProductScreenState extends State<AddProductScreen> {
             controller: controller,
             autofocus: true,
             textCapitalization: TextCapitalization.words,
-            style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
+            style: TextStyle(
+              color: context.appColors.textPrimary,
+              fontSize: 14,
+            ),
             decoration: const InputDecoration(hintText: 'Contoh: Hoodie'),
             onSubmitted: (value) =>
                 Navigator.of(dialogContext).pop(value.trim()),
@@ -177,7 +181,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
               onPressed: () =>
                   Navigator.of(dialogContext).pop(controller.text.trim()),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
+                backgroundColor: context.appColors.primary,
                 foregroundColor: AppColors.white,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
@@ -220,6 +224,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
     setState(() => _isSaving = true);
 
     try {
+      var photoFailed = false;
       String? imageUrl = _existingImageUrl;
       if (_imageBytes != null) {
         try {
@@ -227,23 +232,32 @@ class _AddProductScreenState extends State<AddProductScreen> {
             bytes: _imageBytes!,
             fileName: _imageName ?? 'produk.jpg',
           );
-        } catch (_) {
+        } catch (error) {
           // The product is still useful without its photo; keep saving it.
+          logCuanlyWarning('Gagal mengunggah foto: $error');
+          photoFailed = true;
           imageUrl = _existingImageUrl;
         }
       }
 
       final product = widget.product;
       if (product != null) {
+        final stock = int.tryParse(_stockController.text) ?? 0;
         await _service.updateProduct(
           id: product.id,
           name: _nameController.text,
           category: category,
           purchasePrice: _purchasePrice,
           price: _sellingPrice,
-          stock: int.tryParse(_stockController.text) ?? 0,
+          stock: stock,
           date: _date,
           imageUrl: imageUrl,
+          // Produk yang sedang DP tidak diubah statusnya.
+          status: product.status == ProductStatus.dp
+              ? null
+              : stock > 0
+              ? ProductStatus.available
+              : ProductStatus.sold,
         );
       } else {
         await _service.createProduct(
@@ -264,7 +278,9 @@ class _AddProductScreenState extends State<AddProductScreen> {
         ..showSnackBar(
           SnackBar(
             content: Text(
-              _isEditing
+              photoFailed
+                  ? 'Produk tersimpan, tetapi foto gagal diunggah'
+                  : _isEditing
                   ? 'Produk berhasil diperbarui'
                   : 'Produk berhasil disimpan',
             ),
@@ -288,15 +304,15 @@ class _AddProductScreenState extends State<AddProductScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.appColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: context.appColors.background,
         surfaceTintColor: AppColors.transparent,
         centerTitle: true,
         title: Text(
           _isEditing ? 'Edit Produk' : 'Tambah Produk',
-          style: const TextStyle(
-            color: AppColors.textPrimary,
+          style: TextStyle(
+            color: context.appColors.textPrimary,
             fontSize: 20,
             fontWeight: FontWeight.w800,
             letterSpacing: -0.3,
@@ -320,8 +336,8 @@ class _AddProductScreenState extends State<AddProductScreen> {
                   controller: _nameController,
                   textCapitalization: TextCapitalization.words,
                   textInputAction: TextInputAction.next,
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
+                  style: TextStyle(
+                    color: context.appColors.textPrimary,
                     fontSize: 14,
                   ),
                   decoration: const InputDecoration(
@@ -387,8 +403,8 @@ class _AddProductScreenState extends State<AddProductScreen> {
                             inputFormatters: [
                               FilteringTextInputFormatter.digitsOnly,
                             ],
-                            style: const TextStyle(
-                              color: AppColors.textPrimary,
+                            style: TextStyle(
+                              color: context.appColors.textPrimary,
                               fontSize: 14,
                             ),
                             decoration: const InputDecoration(
@@ -444,29 +460,29 @@ class _AddProductScreenState extends State<AddProductScreen> {
       return GestureDetector(
         onTap: _pickImage,
         child: CustomPaint(
-          foregroundPainter: const _DashedBorderPainter(
-            color: AppColors.blue300,
+          foregroundPainter: _DashedBorderPainter(
+            color: context.appColors.blue300,
           ),
           child: Container(
             width: double.infinity,
             height: 150,
             decoration: BoxDecoration(
-              color: AppColors.blue100.withValues(alpha: 0.55),
+              color: context.appColors.blue100.withValues(alpha: 0.55),
               borderRadius: BorderRadius.circular(20),
             ),
-            child: const Column(
+            child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(
                   Icons.add_photo_alternate_outlined,
-                  color: AppColors.blue600,
+                  color: context.appColors.blue600,
                   size: 28,
                 ),
                 SizedBox(height: 8),
                 Text(
                   'Tambah foto produk',
                   style: TextStyle(
-                    color: AppColors.blue600,
+                    color: context.appColors.blue600,
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                   ),
@@ -501,11 +517,11 @@ class _AddProductScreenState extends State<AddProductScreen> {
                   errorBuilder: (_, _, _) => Container(
                     width: double.infinity,
                     height: 180,
-                    color: AppColors.blue100,
+                    color: context.appColors.blue100,
                     alignment: Alignment.center,
-                    child: const Icon(
+                    child: Icon(
                       Icons.image_not_supported_outlined,
-                      color: AppColors.blue500,
+                      color: context.appColors.blue500,
                       size: 32,
                     ),
                   ),
@@ -514,7 +530,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                 top: 10,
                 right: 10,
                 child: Material(
-                  color: AppColors.blue900.withValues(alpha: 0.55),
+                  color: context.appColors.blue900.withValues(alpha: 0.55),
                   shape: const CircleBorder(),
                   child: InkWell(
                     onTap: _removeImage,
@@ -539,7 +555,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
           icon: const Icon(Icons.photo_library_outlined, size: 18),
           label: const Text('Ganti foto'),
           style: TextButton.styleFrom(
-            foregroundColor: AppColors.primary,
+            foregroundColor: context.appColors.primary,
             textStyle: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w700,
@@ -594,7 +610,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
           controller: controller,
           keyboardType: TextInputType.number,
           inputFormatters: const [RupiahInputFormatter()],
-          style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
+          style: TextStyle(color: context.appColors.textPrimary, fontSize: 14),
           decoration: const InputDecoration(hintText: '0', prefixText: 'Rp '),
           validator: (value) {
             if ((value ?? '').trim().isEmpty) return requiredMessage;
@@ -610,14 +626,14 @@ class _AddProductScreenState extends State<AddProductScreen> {
 
   Widget _buildProfitCard() {
     final isLoss = _profit < 0;
-    final color = isLoss ? AppColors.danger : AppColors.blue600;
+    final color = isLoss ? AppColors.danger : context.appColors.blue600;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
       decoration: BoxDecoration(
-        color: AppColors.blue100,
+        color: context.appColors.blue100,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.blue200),
+        border: Border.all(color: context.appColors.blue200),
       ),
       child: Row(
         children: [
@@ -630,8 +646,8 @@ class _AddProductScreenState extends State<AddProductScreen> {
           Expanded(
             child: Text(
               isLoss ? 'Rugi Per Barang' : 'Untung Per Barang',
-              style: const TextStyle(
-                color: AppColors.textPrimary,
+              style: TextStyle(
+                color: context.appColors.textPrimary,
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
               ),
@@ -655,8 +671,8 @@ class _AddProductScreenState extends State<AddProductScreen> {
   Widget _fieldLabel(String text) {
     return Text(
       text,
-      style: const TextStyle(
-        color: AppColors.textPrimary,
+      style: TextStyle(
+        color: context.appColors.textPrimary,
         fontSize: 13,
         fontWeight: FontWeight.w700,
       ),
@@ -685,21 +701,23 @@ class _CategoryChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: selected ? null : AppColors.white,
+          color: selected ? null : context.appColors.surface,
           gradient: selected
-              ? const LinearGradient(
-                  colors: [AppColors.blue600, AppColors.blue500],
+              ? LinearGradient(
+                  colors: [AppColors.brandBlue600, AppColors.brandBlue500],
                 )
               : null,
           borderRadius: BorderRadius.circular(999),
           border: Border.all(
-            color: selected ? AppColors.blue600 : AppColors.blue200,
+            color: selected
+                ? context.appColors.blue600
+                : context.appColors.blue200,
           ),
         ),
         child: Text(
           label,
           style: TextStyle(
-            color: selected ? AppColors.white : AppColors.blue700,
+            color: selected ? AppColors.white : context.appColors.blue700,
             fontSize: 12,
             fontWeight: FontWeight.w700,
           ),

@@ -201,12 +201,7 @@ class ProductService {
       return;
     }
 
-    final userId = supabase.auth.currentUser?.id;
-    if (userId == null) {
-      throw const ProductSaveException(
-        'Sesi tidak ditemukan. Silakan masuk ulang.',
-      );
-    }
+    _requireUserId();
 
     final resolvedCategory = category.trim();
     final basePayload = <String, dynamic>{
@@ -259,6 +254,7 @@ class ProductService {
     required int stock,
     required DateTime date,
     String? imageUrl,
+    ProductStatus? status,
   }) async {
     if (!isSupabaseConfigured) {
       final index = _demoProducts.indexWhere((product) => product.id == id);
@@ -273,18 +269,14 @@ class ProductService {
           clearImage: imageUrl == null,
           price: price,
           stock: stock,
+          status: status,
           createdAt: date,
         );
       }
       return;
     }
 
-    final userId = supabase.auth.currentUser?.id;
-    if (userId == null) {
-      throw const ProductSaveException(
-        'Sesi tidak ditemukan. Silakan masuk ulang.',
-      );
-    }
+    _requireUserId();
 
     final resolvedCategory = category.trim();
     final basePayload = <String, dynamic>{
@@ -303,6 +295,7 @@ class ProductService {
             'category': resolvedCategory,
             'purchase_price': purchasePrice,
             'image_url': imageUrl,
+            'status': ?status?.name,
           })
           .eq('id', id)
           .select('id');
@@ -334,12 +327,7 @@ class ProductService {
       return;
     }
 
-    final userId = supabase.auth.currentUser?.id;
-    if (userId == null) {
-      throw const ProductSaveException(
-        'Sesi tidak ditemukan. Silakan masuk ulang.',
-      );
-    }
+    _requireUserId();
 
     try {
       final rows = await supabase
@@ -401,12 +389,7 @@ class ProductService {
       return;
     }
 
-    final userId = supabase.auth.currentUser?.id;
-    if (userId == null) {
-      throw const ProductSaveException(
-        'Sesi tidak ditemukan. Silakan masuk ulang.',
-      );
-    }
+    _requireUserId();
 
     final basePayload = <String, dynamic>{
       'stock': stock,
@@ -446,6 +429,14 @@ class ProductService {
       );
     }
     clearCache();
+  }
+
+  void _requireUserId() {
+    if (supabase.auth.currentUser?.id == null) {
+      throw const ProductSaveException(
+        'Sesi tidak ditemukan. Silakan masuk ulang.',
+      );
+    }
   }
 
   /// Deletes a previously uploaded product photo from storage when possible.
@@ -491,6 +482,33 @@ class ProductService {
           ),
         );
     return supabase.storage.from(productImageBucket).getPublicUrl(path);
+  }
+
+  /// Units already sold per product id, counted from the sales history.
+  /// Sales are matched by product name, from the product's entry date onward.
+  Future<Map<String, int>> fetchSoldUnits(List<Product> products) async {
+    if (!isSupabaseConfigured || products.isEmpty) return const {};
+    try {
+      final rows = await supabase
+          .from('transactions')
+          .select('note,revenue,created_at')
+          .gt('revenue', 0);
+      final sales = (rows as List).cast<Map<String, dynamic>>();
+      return {
+        for (final product in products)
+          product.id: sales.where((row) {
+            if (row['note'] != 'Penjualan ${product.name}') return false;
+            final added = product.createdAt?.toLocal();
+            final sold = DateTime.tryParse('${row['created_at']}')?.toLocal();
+            if (added == null || sold == null) return true;
+            return !sold.isBefore(DateTime(added.year, added.month, added.day));
+          }).length,
+      };
+    } catch (error) {
+      // Daftar produk tetap tampil walau riwayat gagal dimuat.
+      logCuanlyWarning('Gagal memuat riwayat penjualan: $error');
+      return const {};
+    }
   }
 
   Future<List<Product>> fetchProducts({bool forceRefresh = false}) async {
@@ -630,7 +648,7 @@ String formatRupiah(int value) {
     buf.write(s[i]);
     if (posFromEnd > 1 && posFromEnd % 3 == 1) buf.write('.');
   }
-  return '${value < 0 ? '-' : ''}Rp ${buf.toString()}';
+  return '${value < 0 ? '-' : ''}Rp $buf';
 }
 
 String _shortRp(int value) {

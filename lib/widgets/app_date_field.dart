@@ -25,8 +25,8 @@ class AppDateField extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(
-            color: AppColors.textPrimary,
+          style: TextStyle(
+            color: context.appColors.textPrimary,
             fontSize: 13,
             fontWeight: FontWeight.w700,
           ),
@@ -39,9 +39,9 @@ class AppDateField extends StatelessWidget {
             height: 54,
             padding: const EdgeInsets.symmetric(horizontal: 16),
             decoration: BoxDecoration(
-              color: AppColors.blue50,
+              color: context.appColors.blue50,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.blue200),
+              border: Border.all(color: context.appColors.blue200),
             ),
             child: Row(
               children: [
@@ -52,17 +52,17 @@ class AppDateField extends StatelessWidget {
                         : formatDateId(date),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.textPrimary,
+                    style: TextStyle(
+                      color: context.appColors.textPrimary,
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
                 ),
                 const SizedBox(width: 8),
-                const Icon(
+                Icon(
                   Icons.calendar_month_outlined,
-                  color: AppColors.blue500,
+                  color: context.appColors.blue500,
                   size: 20,
                 ),
               ],

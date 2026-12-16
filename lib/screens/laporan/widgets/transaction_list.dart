@@ -29,8 +29,8 @@ class PembeliTab extends StatelessWidget {
             padding: EdgeInsets.only(top: list.isEmpty ? 0 : 8, bottom: 8),
             child: Text(
               t.group,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
+              style: TextStyle(
+                color: context.appColors.textSecondary,
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
               ),
@@ -58,7 +58,7 @@ class PembeliTab extends StatelessWidget {
               child: MiniStatCard(
                 title: 'Pemasukan',
                 value: revenueLabel,
-                valueColor: AppColors.success,
+                valueColor: context.appColors.success,
               ),
             ),
             const SizedBox(width: 10),
@@ -66,16 +66,16 @@ class PembeliTab extends StatelessWidget {
               child: MiniStatCard(
                 title: 'DP aktif',
                 value: '${report.dpCount}',
-                valueColor: AppColors.warning,
+                valueColor: context.appColors.warning,
               ),
             ),
           ],
         ),
         const SizedBox(height: 18),
-        const Text(
+        Text(
           'Riwayat transaksi',
           style: TextStyle(
-            color: AppColors.textPrimary,
+            color: context.appColors.textPrimary,
             fontSize: 16,
             fontWeight: FontWeight.w700,
           ),
@@ -104,9 +104,9 @@ class ReportTransactionTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.appColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.appColors.border),
       ),
       child: Row(
         children: [
@@ -114,12 +114,12 @@ class ReportTransactionTile extends StatelessWidget {
             width: 42,
             height: 42,
             decoration: BoxDecoration(
-              color: AppColors.successSoft,
+              color: context.appColors.successSoft,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.arrow_downward_rounded,
-              color: AppColors.success,
+              color: context.appColors.success,
               size: 18,
             ),
           ),
@@ -132,8 +132,8 @@ class ReportTransactionTile extends StatelessWidget {
                   item.title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
+                  style: TextStyle(
+                    color: context.appColors.textPrimary,
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                   ),
@@ -143,8 +143,8 @@ class ReportTransactionTile extends StatelessWidget {
                   item.subtitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
+                  style: TextStyle(
+                    color: context.appColors.textSecondary,
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
                   ),
@@ -155,8 +155,8 @@ class ReportTransactionTile extends StatelessWidget {
           const SizedBox(width: 10),
           Text(
             '+${formatRupiah(item.amount)}',
-            style: const TextStyle(
-              color: AppColors.success,
+            style: TextStyle(
+              color: context.appColors.success,
               fontSize: 14,
               fontWeight: FontWeight.w700,
             ),
