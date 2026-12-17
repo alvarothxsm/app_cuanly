@@ -1,7 +1,11 @@
+import 'dart:typed_data';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../core/session_cache.dart';
 import '../core/supabase_client.dart';
+import 'image_storage_service.dart';
+import 'report_service.dart' show defaultStoreName;
 
 class AuthService {
   const AuthService();
@@ -14,6 +18,73 @@ class AuthService {
       isConfigured ? supabase.auth.currentSession : null;
   User? get currentUser => isConfigured ? supabase.auth.currentUser : null;
   Stream<AuthState> get authStateChanges => supabase.auth.onAuthStateChange;
+
+  /// Store name shared by every screen. Falls back to [defaultStoreName].
+  String get storeName {
+    final meta = currentUser?.userMetadata;
+    final name = (meta?['store_name'] ?? meta?['full_name'] ?? '')
+        .toString()
+        .trim();
+    return name.isEmpty ? defaultStoreName : name;
+  }
+
+  /// Profile photo URL from the user's metadata, if it is a valid http(s) URL.
+  String? get avatarUrl {
+    final meta = currentUser?.userMetadata;
+    if (meta == null) return null;
+    for (final key in const [
+      'avatar_url',
+      'picture',
+      'photo_url',
+      'image_url',
+    ]) {
+      final raw = (meta[key] ?? '').toString().trim();
+      if (raw.startsWith('http://') || raw.startsWith('https://')) {
+        return raw;
+      }
+    }
+    return null;
+  }
+
+  /// Uploads a profile photo to the user's folder and saves its URL in the
+  /// user's metadata. Returns the new public URL.
+  Future<String> uploadAvatar({
+    required Uint8List bytes,
+    required String fileName,
+  }) async {
+    _ensureConfigured();
+    final userId = currentUser?.id;
+    if (userId == null) {
+      throw const AuthException('Sesi tidak ditemukan. Silakan masuk ulang.');
+    }
+    final oldUrl = avatarUrl;
+    final url = await const ImageStorageService().uploadImage(
+      bytes: bytes,
+      fileName: fileName,
+    );
+    if (url == null) {
+      throw const AuthException('Gagal mengunggah foto profil. Coba lagi.');
+    }
+    await supabase.auth.updateUser(
+      UserAttributes(data: {'avatar_url': url}),
+    );
+    if (oldUrl != null && oldUrl != url) {
+      await const ImageStorageService().deleteImage(oldUrl);
+    }
+    return url;
+  }
+
+  /// Saves the store name to the signed-in user's Supabase metadata.
+  Future<void> updateStoreName(String name) async {
+    _ensureConfigured();
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) {
+      throw const AuthException('Nama usaha tidak boleh kosong.');
+    }
+    await supabase.auth.updateUser(
+      UserAttributes(data: {'store_name': trimmed}),
+    );
+  }
 
   Future<void> signIn({required String email, required String password}) async {
     _ensureConfigured();

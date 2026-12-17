@@ -136,11 +136,40 @@ using (auth.uid() = user_id);
 
 commit;
 
--- OPTIONAL: product photo storage (used by ProductService.uploadProductImage).
--- Create the bucket in Storage > New bucket named "product-images" and mark it
--- public, or override the name with
+-- OPTIONAL: product and profile photo storage (used by
+-- ImageStorageService.uploadImage for both product photos and the profile
+-- photo in user metadata). Create the bucket in Storage > New bucket named
+-- "product-images" and mark it public, or override the name with
 -- --dart-define=SUPABASE_PRODUCT_BUCKET=your-bucket. Without a bucket the app
--- still saves products, just without a photo.
+-- still saves products and names, just without a photo.
+--
+-- To let users change only their own files, add these Storage policies:
+--
+-- insert into storage.buckets (id, name, public)
+-- values ('product-images', 'product-images', true)
+-- on conflict (id) do update set public = true;
+--
+-- create policy "product_images_select_own" on storage.objects
+-- for select to authenticated
+-- using (bucket_id = 'product-images'
+--   and (storage.foldername(name))[1] = auth.uid()::text);
+--
+-- create policy "product_images_insert_own" on storage.objects
+-- for insert to authenticated
+-- with check (bucket_id = 'product-images'
+--   and (storage.foldername(name))[1] = auth.uid()::text);
+--
+-- create policy "product_images_update_own" on storage.objects
+-- for update to authenticated
+-- using (bucket_id = 'product-images'
+--   and (storage.foldername(name))[1] = auth.uid()::text)
+-- with check (bucket_id = 'product-images'
+--   and (storage.foldername(name))[1] = auth.uid()::text);
+--
+-- create policy "product_images_delete_own" on storage.objects
+-- for delete to authenticated
+-- using (bucket_id = 'product-images'
+--   and (storage.foldername(name))[1] = auth.uid()::text);
 
 -- OPTIONAL: sample data
 -- SQL Editor runs without an auth session, so auth.uid() is NULL there.

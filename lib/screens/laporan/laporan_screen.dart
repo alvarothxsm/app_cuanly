@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_colors.dart';
+import '../../core/app_radius.dart';
 import '../../core/app_data_refresh.dart';
+import '../../core/date_labels.dart';
 import '../../services/product_service.dart';
 import '../../services/report_service.dart';
 import '../../widgets/floating_bottom_nav.dart';
@@ -11,8 +13,22 @@ import 'widgets/report_hero_card.dart';
 import 'widgets/report_tabs.dart';
 import 'widgets/transaction_list.dart';
 
+/// Lets another tab ask Laporan to show a specific month.
+class ReportMonthNotifier extends ChangeNotifier {
+  String? _month;
+
+  String? get month => _month;
+
+  void select(String month) {
+    _month = month;
+    notifyListeners();
+  }
+}
+
 class LaporanMainScreen extends StatefulWidget {
-  const LaporanMainScreen({super.key});
+  const LaporanMainScreen({super.key, this.monthNotifier});
+
+  final ReportMonthNotifier? monthNotifier;
 
   @override
   State<LaporanMainScreen> createState() => _LaporanMainScreenState();
@@ -26,38 +42,43 @@ class _LaporanMainScreenState extends State<LaporanMainScreen> {
   late Future<ReportSummary> _future;
   late final VoidCallback _dataRefreshListener = _reload;
   static const _tabs = ['Bulan', 'Pembeli', 'DP', 'Rekap'];
-  static const _monthNames = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'Mei',
-    'Jun',
-    'Jul',
-    'Agu',
-    'Sep',
-    'Okt',
-    'Nov',
-    'Des',
-  ];
 
   @override
   void initState() {
     super.initState();
     final now = DateTime.now();
-    _months = List.generate(6, (i) {
-      final date = DateTime(now.year, now.month - i);
-      return '${_monthNames[date.month - 1]} ${date.year}';
-    });
-    _month = _months.first;
+    _months = List.generate(
+      6,
+      (i) => formatMonthYearId(DateTime(now.year, now.month - i)),
+    );
+    final requested = widget.monthNotifier?.month;
+    _month = (requested != null && _months.contains(requested))
+        ? requested
+        : _months.first;
     _future = _service.fetchReport(_month);
+    widget.monthNotifier?.addListener(_handleMonthRequest);
     AppDataRefresh.revision.addListener(_dataRefreshListener);
   }
 
   @override
   void dispose() {
+    widget.monthNotifier?.removeListener(_handleMonthRequest);
     AppDataRefresh.revision.removeListener(_dataRefreshListener);
     super.dispose();
+  }
+
+  void _handleMonthRequest() {
+    final requested = widget.monthNotifier?.month;
+    if (!mounted ||
+        requested == null ||
+        requested == _month ||
+        !_months.contains(requested)) {
+      return;
+    }
+    setState(() {
+      _month = requested;
+      _future = _service.fetchReport(_month, forceRefresh: true);
+    });
   }
 
   void _reload() {
@@ -200,7 +221,7 @@ class _LaporanMainScreenState extends State<LaporanMainScreen> {
                 size: 20,
                 color: context.appColors.blue500,
               ),
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(AppRadius.card),
               style: TextStyle(
                 color: context.appColors.blue700,
                 fontSize: 12,

@@ -381,7 +381,7 @@ void main() {
       final avatarFinder = find.bySemanticsLabel('Buka profil');
       expect(avatarFinder, findsOneWidget);
       final avatarRect = tester.getRect(avatarFinder);
-      final greetingRect = tester.getRect(find.text('Toko Saya'));
+      final greetingRect = tester.getRect(find.text('fk_shouthh'));
       final bellRect = tester.getRect(
         find.byIcon(Icons.notifications_none_rounded),
       );

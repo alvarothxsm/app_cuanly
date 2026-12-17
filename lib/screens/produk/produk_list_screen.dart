@@ -1,11 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_colors.dart';
+import '../../core/app_radius.dart';
 import '../../core/app_data_refresh.dart';
+import '../../services/notification_service.dart';
 import '../../services/product_service.dart';
 import '../../services/sale_service.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/floating_bottom_nav.dart';
+import '../../widgets/notification_bell_button.dart';
 import '../../widgets/ui_helpers.dart';
 import '../pengeluaran/record_expense_screen.dart';
 import 'add_product_screen.dart';
@@ -29,9 +32,16 @@ class ProductFilterNotifier extends ChangeNotifier {
 typedef _Entry = ({Product product, int? soldUnits, bool partial});
 
 class ProdukListScreen extends StatefulWidget {
-  const ProdukListScreen({super.key, this.filterNotifier});
+  const ProdukListScreen({
+    super.key,
+    this.filterNotifier,
+    this.onOpenProducts,
+  });
 
   final ProductFilterNotifier? filterNotifier;
+
+  /// Opens the Produk tab with a status filter from the notification screen.
+  final ValueChanged<int>? onOpenProducts;
 
   @override
   State<ProdukListScreen> createState() => _ProdukListScreenState();
@@ -117,7 +127,7 @@ class _ProdukListScreenState extends State<ProdukListScreen> {
           backgroundColor: context.appColors.surface,
           surfaceTintColor: AppColors.transparent,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(AppRadius.card),
           ),
           icon: Icon(icon, color: resolvedAccent, size: 30),
           title: Text(
@@ -146,20 +156,11 @@ class _ProdukListScreenState extends State<ProdukListScreen> {
               onPressed: () => Navigator.of(dialogContext).pop(false),
               child: const Text('Batal'),
             ),
-            ElevatedButton(
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: resolvedAccent,
-                foregroundColor: AppColors.white,
-                elevation: 0,
-                minimumSize: const Size(104, 44),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              ),
-              child: const Text(
-                'Setujui',
-                style: TextStyle(fontWeight: FontWeight.w700),
+            SizedBox(
+              width: 104,
+              child: AppButton(
+                label: 'Setujui',
+                onPressed: () => Navigator.of(dialogContext).pop(true),
               ),
             ),
           ],
@@ -272,6 +273,9 @@ class _ProdukListScreenState extends State<ProdukListScreen> {
       1 => p.status == ProductStatus.available,
       2 => p.status == ProductStatus.dp,
       3 => p.status == ProductStatus.sold,
+      4 =>
+        p.status == ProductStatus.available &&
+            p.stock <= NotificationService.lowStockThreshold,
       _ => true,
     };
     final q = _query.trim().toLowerCase();
@@ -318,11 +322,33 @@ class _ProdukListScreenState extends State<ProdukListScreen> {
                     }
                     final items = _applyFilter(_entries(snap.data ?? const []));
                     if (items.isEmpty) {
-                      return const EmptyStateCard(
+                      final hasQuery = _query.trim().isNotEmpty;
+                      final (title, subtitle) = switch (_filter) {
+                        4 when !hasQuery => (
+                          'Tidak ada produk menipis',
+                          'Semua stok produk masih aman.',
+                        ),
+                        2 when !hasQuery => (
+                          'Tidak ada produk DP',
+                          'Tidak ada transaksi DP yang belum lunas.',
+                        ),
+                        1 when !hasQuery => (
+                          'Tidak ada produk tersedia',
+                          'Belum ada produk dengan stok tersedia.',
+                        ),
+                        3 when !hasQuery => (
+                          'Tidak ada produk terjual',
+                          'Belum ada produk yang terjual.',
+                        ),
+                        _ => (
+                          'Produk tidak ditemukan',
+                          'Coba kata kunci lain atau ubah filter status.',
+                        ),
+                      };
+                      return EmptyStateCard(
                         icon: Icons.inventory_2_outlined,
-                        title: 'Produk tidak ditemukan',
-                        subtitle:
-                            'Coba kata kunci lain atau ubah filter status.',
+                        title: title,
+                        subtitle: subtitle,
                       );
                     }
                     return RefreshIndicator(
@@ -395,90 +421,36 @@ class _ProdukListScreenState extends State<ProdukListScreen> {
             ],
           ),
         ),
-        Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            color: context.appColors.surface,
-            borderRadius: BorderRadius.all(Radius.circular(16)),
-            boxShadow: [
-              BoxShadow(
-                color: context.appColors.shadow,
-                blurRadius: 24,
-                offset: Offset(0, 8),
-              ),
-            ],
-          ),
-          child: Icon(
-            Icons.tune_rounded,
-            color: context.appColors.blue700,
-            size: 20,
-          ),
-        ),
+        NotificationBellButton(onOpenProducts: widget.onOpenProducts),
       ],
     );
   }
 
   Widget _buildSearch() {
-    return Container(
-      decoration: BoxDecoration(
-        color: context.appColors.surface,
-        borderRadius: BorderRadius.circular(18),
-        boxShadow: [
-          BoxShadow(
-            color: context.appColors.shadow,
-            blurRadius: 24,
-            offset: Offset(0, 8),
-          ),
-        ],
-      ),
-      child: TextField(
-        controller: _search,
-        onChanged: (v) => setState(() => _query = v),
-        style: TextStyle(color: context.appColors.textPrimary, fontSize: 14),
-        decoration: InputDecoration(
-          filled: true,
-          fillColor: context.appColors.surface,
-          hintText: 'Cari hoodie, sepatu, jaket...',
-          hintStyle: TextStyle(color: context.appColors.blue300, fontSize: 14),
-          prefixIcon: Icon(
-            Icons.search_rounded,
-            color: context.appColors.blue500,
-            size: 20,
-          ),
-          suffixIcon: _query.isNotEmpty
-              ? IconButton(
-                  onPressed: () {
-                    _search.clear();
-                    setState(() => _query = '');
-                  },
-                  icon: Icon(
-                    Icons.close_rounded,
-                    color: context.appColors.blue500,
-                    size: 18,
-                  ),
-                )
-              : null,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 14,
-            vertical: 14,
-          ),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(18),
-            borderSide: BorderSide.none,
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(18),
-            borderSide: BorderSide.none,
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(18),
-            borderSide: BorderSide(
-              color: context.appColors.blue200,
-              width: 1.2,
-            ),
-          ),
+    return TextField(
+      controller: _search,
+      onChanged: (v) => setState(() => _query = v),
+      style: TextStyle(color: context.appColors.textPrimary, fontSize: 14),
+      decoration: InputDecoration(
+        hintText: 'Cari hoodie, sepatu, jaket...',
+        prefixIcon: Icon(
+          Icons.search_rounded,
+          color: context.appColors.blue500,
+          size: 20,
         ),
+        suffixIcon: _query.isNotEmpty
+            ? IconButton(
+                onPressed: () {
+                  _search.clear();
+                  setState(() => _query = '');
+                },
+                icon: Icon(
+                  Icons.close_rounded,
+                  color: context.appColors.blue500,
+                  size: 18,
+                ),
+              )
+            : null,
       ),
     );
   }
@@ -509,65 +481,18 @@ class _ProdukListScreenState extends State<ProdukListScreen> {
   }
 
   Widget _buildFilters() {
-    const filters = ['Semua', 'Tersedia', 'DP', 'Terjual'];
+    const filters = ['Semua', 'Tersedia', 'DP', 'Terjual', 'Menipis'];
     return SizedBox(
       height: 40,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: filters.length,
         separatorBuilder: (_, _) => const SizedBox(width: 8),
-        itemBuilder: (_, i) {
-          final selected = _filter == i;
-          return GestureDetector(
-            onTap: () => setState(() => _filter = i),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeOutCubic,
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-              decoration: BoxDecoration(
-                color: selected ? null : context.appColors.surface,
-                gradient: selected
-                    ? LinearGradient(
-                        colors: [
-                          AppColors.brandBlue600,
-                          AppColors.brandBlue500,
-                        ],
-                      )
-                    : null,
-                borderRadius: BorderRadius.circular(999),
-                boxShadow: selected
-                    ? [
-                        BoxShadow(
-                          color: context.appColors.blue600.withValues(
-                            alpha: 0.18,
-                          ),
-                          blurRadius: 16,
-                          offset: const Offset(0, 6),
-                        ),
-                      ]
-                    : [
-                        BoxShadow(
-                          color: context.appColors.shadow,
-                          blurRadius: 18,
-                          offset: Offset(0, 6),
-                        ),
-                      ],
-              ),
-              child: Center(
-                child: Text(
-                  filters[i],
-                  style: TextStyle(
-                    color: selected
-                        ? AppColors.white
-                        : context.appColors.blue700,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ),
-          );
-        },
+        itemBuilder: (_, i) => AppFilterChip(
+          label: filters[i],
+          selected: _filter == i,
+          onTap: () => setState(() => _filter = i),
+        ),
       ),
     );
   }
@@ -613,7 +538,11 @@ class _ErrorState extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 14),
-            OutlinedButton(onPressed: onRetry, child: const Text('Coba lagi')),
+            AppButton(
+              label: 'Coba lagi',
+              outlined: true,
+              onPressed: onRetry,
+            ),
           ],
         ),
       ),

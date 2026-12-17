@@ -254,17 +254,17 @@ class _DpPaymentScreenState extends State<DpPaymentScreen> {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    _PresetChip(
+                    AppFilterChip(
                       label: '25%',
                       selected: _isPresetSelected(0.25),
                       onTap: () => _selectPreset(0.25),
                     ),
-                    _PresetChip(
+                    AppFilterChip(
                       label: '50%',
                       selected: _isPresetSelected(0.5),
                       onTap: () => _selectPreset(0.5),
                     ),
-                    _PresetChip(
+                    AppFilterChip(
                       label: 'Lainnya',
                       selected: _isCustomSelected,
                       onTap: () => _amountFocus.requestFocus(),
@@ -337,7 +337,6 @@ class _DpPaymentScreenState extends State<DpPaymentScreen> {
                               : 'Simpan pembayaran'),
                     loadingLabel: 'Menyimpan...',
                     isLoading: _isSaving,
-                    height: 50,
                     onPressed: _save,
                   ),
                 ),
@@ -419,14 +418,9 @@ class _DpPaymentScreenState extends State<DpPaymentScreen> {
 
   Widget _buildSummaryCard() {
     final remaining = _remainingAfter;
-    return Container(
-      width: double.infinity,
+    return AppCard(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: context.appColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: context.appColors.blue200),
-      ),
+      border: Border.all(color: context.appColors.blue200),
       child: Column(
         children: [
           InfoRow(
@@ -469,45 +463,3 @@ class _DpPaymentScreenState extends State<DpPaymentScreen> {
   }
 }
 
-class _PresetChip extends StatelessWidget {
-  const _PresetChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        curve: Curves.easeOutCubic,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-        decoration: BoxDecoration(
-          color: selected
-              ? context.appColors.blue600
-              : context.appColors.surface,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(
-            color: selected
-                ? context.appColors.blue600
-                : context.appColors.blue200,
-          ),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: selected ? AppColors.white : context.appColors.blue700,
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ),
-    );
-  }
-}

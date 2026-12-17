@@ -6,6 +6,7 @@ import '../../core/rupiah_input_formatter.dart';
 import '../../services/expense_service.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_date_field.dart';
+import '../../widgets/ui_helpers.dart';
 
 class RecordExpenseScreen extends StatefulWidget {
   const RecordExpenseScreen({super.key});
@@ -15,31 +16,18 @@ class RecordExpenseScreen extends StatefulWidget {
 }
 
 class _RecordExpenseScreenState extends State<RecordExpenseScreen> {
-  static const _categories = <String>['Transportasi', 'Packaging', 'Lainnya'];
-  static const _quickAmounts = <int>[50000, 100000, 200000];
-
   final _formKey = GlobalKey<FormState>();
   final _amountController = TextEditingController();
   final _noteController = TextEditingController();
   final _amountFocus = FocusNode();
   final _service = const ExpenseService();
 
-  String? _selectedCategory;
   DateTime _date = DateTime.now();
   bool _isSaving = false;
-  bool _categoryMissing = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _amountController.addListener(_refreshAmount);
-  }
 
   @override
   void dispose() {
-    _amountController
-      ..removeListener(_refreshAmount)
-      ..dispose();
+    _amountController.dispose();
     _noteController.dispose();
     _amountFocus.dispose();
     super.dispose();
@@ -47,20 +35,10 @@ class _RecordExpenseScreenState extends State<RecordExpenseScreen> {
 
   int get _amount => parseRupiah(_amountController.text);
 
-  void _refreshAmount() => setState(() {});
-
   void _showMessage(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(message)));
-  }
-
-  void _setAmount(int value) {
-    final text = formatRupiahDigits(value);
-    _amountController.value = TextEditingValue(
-      text: text,
-      selection: TextSelection.collapsed(offset: text.length),
-    );
   }
 
   Future<void> _pickDate() async {
@@ -82,10 +60,7 @@ class _RecordExpenseScreenState extends State<RecordExpenseScreen> {
     FocusScope.of(context).unfocus();
 
     final valid = _formKey.currentState?.validate() ?? false;
-    if (_selectedCategory == null) {
-      setState(() => _categoryMissing = true);
-    }
-    if (!valid || _selectedCategory == null) return;
+    if (!valid) return;
     if (_amount <= 0) {
       _showMessage('Jumlah pengeluaran harus lebih dari 0.');
       return;
@@ -95,8 +70,8 @@ class _RecordExpenseScreenState extends State<RecordExpenseScreen> {
     try {
       await _service.recordExpense(
         amount: _amount,
-        category: _selectedCategory!,
-        note: _noteController.text,
+        category: _noteController.text.trim(),
+        note: '',
         date: _date,
       );
       if (!mounted) return;
@@ -147,8 +122,6 @@ class _RecordExpenseScreenState extends State<RecordExpenseScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _buildAmountCard(),
-                const SizedBox(height: 12),
-                _buildQuickAmounts(),
                 const SizedBox(height: 22),
                 AppDateField(
                   label: 'Tanggal',
@@ -157,38 +130,21 @@ class _RecordExpenseScreenState extends State<RecordExpenseScreen> {
                   showTodayPrefix: true,
                 ),
                 const SizedBox(height: 20),
-                _fieldLabel('Kategori'),
-                const SizedBox(height: 8),
-                _buildCategoryChips(),
-                if (_categoryMissing) ...[
-                  const SizedBox(height: 6),
-                  const Text(
-                    'Pilih kategori pengeluaran',
-                    style: TextStyle(
-                      color: AppColors.danger,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 20),
-                _fieldLabel('Detail pengeluaran'),
+                _fieldLabel('Untuk apa?'),
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _noteController,
-                  minLines: 2,
-                  maxLines: 3,
                   textCapitalization: TextCapitalization.sentences,
                   style: TextStyle(
                     color: context.appColors.textPrimary,
                     fontSize: 14,
                   ),
                   decoration: const InputDecoration(
-                    hintText: 'Contoh: ongkir kirim, plastik & box',
+                    hintText: 'Contoh: bensin, plastik kemasan',
                   ),
                   validator: (value) {
                     if ((value ?? '').trim().isEmpty) {
-                      return 'Detail pengeluaran wajib diisi';
+                      return 'Keterangan pengeluaran wajib diisi';
                     }
                     return null;
                   },
@@ -202,7 +158,6 @@ class _RecordExpenseScreenState extends State<RecordExpenseScreen> {
                       label: 'Simpan',
                       loadingLabel: 'Menyimpan...',
                       isLoading: _isSaving,
-                      height: 50,
                       onPressed: _save,
                     ),
                   ),
@@ -216,26 +171,15 @@ class _RecordExpenseScreenState extends State<RecordExpenseScreen> {
   }
 
   Widget _buildAmountCard() {
-    return Container(
-      width: double.infinity,
+    return AppCard(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            AppColors.brandBlue700,
-            AppColors.brandBlue600,
-            AppColors.brandBlue500,
-          ],
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: context.appColors.blue600.withValues(alpha: 0.26),
-            blurRadius: 26,
-            offset: const Offset(0, 12),
-          ),
+      gradient: const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          AppColors.brandBlue700,
+          AppColors.brandBlue600,
+          AppColors.brandBlue500,
         ],
       ),
       child: Column(
@@ -250,97 +194,80 @@ class _RecordExpenseScreenState extends State<RecordExpenseScreen> {
             ),
           ),
           const SizedBox(height: 6),
-          TextFormField(
-            controller: _amountController,
-            focusNode: _amountFocus,
-            keyboardType: TextInputType.number,
-            inputFormatters: const [RupiahInputFormatter()],
-            cursorColor: AppColors.white,
-            style: const TextStyle(
-              color: AppColors.white,
-              fontSize: 32,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.5,
-              fontFeatures: [FontFeature.tabularFigures()],
-            ),
-            decoration: InputDecoration(
-              filled: false,
-              isDense: true,
-              contentPadding: EdgeInsets.zero,
-              border: InputBorder.none,
-              enabledBorder: InputBorder.none,
-              focusedBorder: InputBorder.none,
-              errorBorder: InputBorder.none,
-              focusedErrorBorder: InputBorder.none,
-              errorStyle: TextStyle(
-                color: AppColors.white.withValues(alpha: 0.90),
-                fontSize: 11,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              const Text(
+                'Rp',
+                style: TextStyle(
+                  color: AppColors.white,
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
-              hintText: '0',
-              hintStyle: TextStyle(
-                color: AppColors.white.withValues(alpha: 0.45),
-                fontSize: 32,
-                fontWeight: FontWeight.w800,
+              const SizedBox(width: 8),
+              Expanded(
+                child: TextFormField(
+                  controller: _amountController,
+                  focusNode: _amountFocus,
+                  autofocus: true,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: const [RupiahInputFormatter()],
+                  style: const TextStyle(
+                    color: AppColors.white,
+                    fontSize: 36,
+                    fontWeight: FontWeight.w800,
+                    height: 1.15,
+                    fontFeatures: [FontFeature.tabularFigures()],
+                  ),
+                  decoration: InputDecoration(
+                    isDense: true,
+                    filled: false,
+                    hintText: '0',
+                    hintStyle: TextStyle(
+                      color: AppColors.white.withValues(alpha: 0.45),
+                      fontSize: 36,
+                      fontWeight: FontWeight.w800,
+                      height: 1.15,
+                    ),
+                    contentPadding: const EdgeInsets.only(bottom: 6),
+                    border: _underline(0.35),
+                    enabledBorder: _underline(0.35),
+                    focusedBorder: _underline(1.0),
+                    disabledBorder: _underline(0.35),
+                    errorBorder: _underline(0.7),
+                    focusedErrorBorder: _underline(1.0),
+                    errorStyle: const TextStyle(
+                      color: Color(0xFFFFDAD5),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      height: 1.4,
+                    ),
+                  ),
+                  validator: (value) {
+                    if ((value ?? '').trim().isEmpty) {
+                      return 'Jumlah pengeluaran wajib diisi';
+                    }
+                    if (parseRupiah(value ?? '') <= 0) {
+                      return 'Jumlah harus lebih dari 0';
+                    }
+                    return null;
+                  },
+                ),
               ),
-              prefixText: 'Rp ',
-              prefixStyle: TextStyle(
-                color: AppColors.white.withValues(alpha: 0.70),
-                fontSize: 22,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            validator: (value) {
-              if ((value ?? '').trim().isEmpty) {
-                return 'Jumlah pengeluaran wajib diisi';
-              }
-              if (parseRupiah(value ?? '') <= 0) {
-                return 'Jumlah harus lebih dari 0';
-              }
-              return null;
-            },
+            ],
           ),
         ],
       ),
     );
   }
 
-  Widget _buildQuickAmounts() {
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        for (final value in _quickAmounts)
-          _QuickAmountChip(
-            label: formatRupiahDigits(value),
-            selected: _amount == value,
-            onTap: () => _setAmount(value),
-          ),
-        _QuickAmountChip(
-          label: 'Pilih',
-          selected: false,
-          onTap: () => _amountFocus.requestFocus(),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildCategoryChips() {
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        for (final category in _categories)
-          _CategoryChip(
-            label: category,
-            selected: category == _selectedCategory,
-            onTap: () => setState(() {
-              _selectedCategory = category;
-              _categoryMissing = false;
-            }),
-          ),
-      ],
-    );
-  }
+  UnderlineInputBorder _underline(double alpha) => UnderlineInputBorder(
+    borderSide: BorderSide(
+      color: AppColors.white.withValues(alpha: alpha),
+      width: 1.4,
+    ),
+  );
 
   Widget _fieldLabel(String text) {
     return Text(
@@ -354,89 +281,3 @@ class _RecordExpenseScreenState extends State<RecordExpenseScreen> {
   }
 }
 
-class _QuickAmountChip extends StatelessWidget {
-  const _QuickAmountChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-        decoration: BoxDecoration(
-          color: selected
-              ? context.appColors.blue100
-              : context.appColors.surface,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(
-            color: selected
-                ? context.appColors.blue500
-                : context.appColors.blue200,
-          ),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: context.appColors.blue700,
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _CategoryChip extends StatelessWidget {
-  const _CategoryChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeOutCubic,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-        decoration: BoxDecoration(
-          color: selected ? null : context.appColors.surface,
-          gradient: selected
-              ? LinearGradient(
-                  colors: [AppColors.brandBlue600, AppColors.brandBlue500],
-                )
-              : null,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(
-            color: selected
-                ? context.appColors.blue600
-                : context.appColors.blue200,
-          ),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: selected ? AppColors.white : context.appColors.blue700,
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ),
-    );
-  }
-}

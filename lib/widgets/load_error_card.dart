@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_colors.dart';
+import 'app_button.dart';
 import 'ui_helpers.dart';
 
 /// Shared "failed to load" card used by data-driven screens.
@@ -53,7 +54,11 @@ class LoadErrorCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 14),
-            OutlinedButton(onPressed: onRetry, child: const Text('Coba lagi')),
+            AppButton(
+              label: 'Coba lagi',
+              outlined: true,
+              onPressed: onRetry,
+            ),
           ],
         ),
       ),

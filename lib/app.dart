@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'core/app_colors.dart';
 import 'core/app_data_refresh.dart';
 import 'core/app_theme.dart';
+import 'core/date_labels.dart';
 import 'core/theme_controller.dart';
 import 'screens/beranda/beranda_screen.dart';
 import 'screens/laporan/laporan_screen.dart';
@@ -44,6 +45,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
   int _currentIndex = 0;
   int _openDpCount = 0;
   late final ProductFilterNotifier _productFilter;
+  late final ReportMonthNotifier _reportMonth;
   late final List<Widget> _pages;
   late final VoidCallback _dataRefreshListener = _loadBadgeCounts;
 
@@ -52,13 +54,18 @@ class _MainShellScreenState extends State<MainShellScreen> {
     super.initState();
     AppDataRefresh.revision.addListener(_dataRefreshListener);
     _productFilter = ProductFilterNotifier();
+    _reportMonth = ReportMonthNotifier();
     _pages = [
       BerandaScreen(
         onOpenProducts: _openProductTab,
         onOpenProfile: () => _selectTab(3),
+        onOpenReport: _openReportTab,
       ),
-      ProdukListScreen(filterNotifier: _productFilter),
-      const LaporanMainScreen(),
+      ProdukListScreen(
+        filterNotifier: _productFilter,
+        onOpenProducts: _openProductTab,
+      ),
+      LaporanMainScreen(monthNotifier: _reportMonth),
       const ProfilScreen(),
     ];
     _loadBadgeCounts();
@@ -68,6 +75,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
   void dispose() {
     AppDataRefresh.revision.removeListener(_dataRefreshListener);
     _productFilter.dispose();
+    _reportMonth.dispose();
     super.dispose();
   }
 
@@ -92,6 +100,11 @@ class _MainShellScreenState extends State<MainShellScreen> {
   void _openProductTab(int filter) {
     _productFilter.select(filter);
     _selectTab(1);
+  }
+
+  void _openReportTab(DateTime month) {
+    _reportMonth.select(formatMonthYearId(month));
+    _selectTab(2);
   }
 
   @override

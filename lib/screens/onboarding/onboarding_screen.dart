@@ -116,8 +116,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               child: AppButton(
                 label: isLastPage ? 'Mulai' : 'Lanjut',
                 onPressed: (_isLeaving || _isAdvancing) ? null : _handleNext,
-                borderRadius: 999,
-                height: 54,
               ),
             ),
           ),

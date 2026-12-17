@@ -5,6 +5,7 @@ import '../../core/app_data_refresh.dart';
 import '../../services/auth_service.dart';
 import '../../services/report_service.dart';
 import '../../widgets/floating_bottom_nav.dart';
+import '../../widgets/notification_bell_button.dart';
 import '../../widgets/load_error_card.dart';
 import '../../widgets/ui_helpers.dart';
 import '../profil/profil_screen.dart';
@@ -13,13 +14,21 @@ import 'widgets/dashboard_hero_card.dart';
 import 'widgets/weekly_chart_card.dart';
 
 class BerandaScreen extends StatefulWidget {
-  const BerandaScreen({super.key, this.onOpenProducts, this.onOpenProfile});
+  const BerandaScreen({
+    super.key,
+    this.onOpenProducts,
+    this.onOpenProfile,
+    this.onOpenReport,
+  });
 
   /// Requests the Produk tab with a specific status filter.
   final ValueChanged<int>? onOpenProducts;
 
   /// Requests navigating to the Profil tab.
   final VoidCallback? onOpenProfile;
+
+  /// Requests the Laporan tab for the given month.
+  final ValueChanged<DateTime>? onOpenReport;
 
   @override
   State<BerandaScreen> createState() => _BerandaScreenState();
@@ -86,36 +95,10 @@ class _BerandaScreenState extends State<BerandaScreen> {
         .push(MaterialPageRoute<void>(builder: (_) => const ProfilScreen()));
   }
 
-  String? _avatarUrl() {
-    final meta = const AuthService().currentUser?.userMetadata;
-    if (meta == null) return null;
-    for (final key in const [
-      'avatar_url',
-      'picture',
-      'photo_url',
-      'image_url',
-    ]) {
-      final raw = (meta[key] ?? '').toString().trim();
-      if (raw.startsWith('http://') || raw.startsWith('https://')) {
-        return raw;
-      }
-    }
-    return null;
-  }
+  String? _avatarUrl() => const AuthService().avatarUrl;
 
-  String? _profileInitials(String storeName) {
-    final user = const AuthService().currentUser;
-    final meta = user?.userMetadata ?? const <String, dynamic>{};
-    final metaName = (meta['store_name'] ?? meta['full_name'] ?? '')
-        .toString()
-        .trim();
-    final email = user?.email?.trim() ?? '';
-    final candidate = metaName.isNotEmpty
-        ? metaName
-        : (storeName.trim().isNotEmpty &&
-                  storeName.trim() != DashboardSummary.empty.storeName
-              ? storeName.trim()
-              : (email.isNotEmpty ? email.split('@').first : ''));
+  String? _profileInitials() {
+    final candidate = const AuthService().storeName;
     if (candidate.isEmpty) return null;
 
     final parts = candidate
@@ -193,7 +176,7 @@ class _BerandaScreenState extends State<BerandaScreen> {
           children: [
             _HeaderProfileAvatar(
               imageUrl: _avatarUrl(),
-              initials: _profileInitials(d.storeName),
+              initials: _profileInitials(),
               onTap: _openProfile,
             ),
             const SizedBox(width: 12),
@@ -210,54 +193,7 @@ class _BerandaScreenState extends State<BerandaScreen> {
               ),
             ),
             const SizedBox(width: 12),
-            InkWell(
-              onTap: () => _snack('Halaman notifikasi segera dibuat'),
-              customBorder: const CircleBorder(),
-              child: Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: context.appColors.surface,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: context.appColors.blue200.withValues(alpha: 0.75),
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: context.appColors.shadow,
-                      blurRadius: 20,
-                      offset: Offset(0, 6),
-                    ),
-                  ],
-                ),
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    Icon(
-                      Icons.notifications_none_rounded,
-                      color: context.appColors.blue700,
-                      size: 22,
-                    ),
-                    Positioned(
-                      top: 12,
-                      right: 13,
-                      child: Container(
-                        width: 8,
-                        height: 8,
-                        decoration: BoxDecoration(
-                          color: context.appColors.primary,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: AppColors.white,
-                            width: 1.2,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+            NotificationBellButton(onOpenProducts: widget.onOpenProducts),
           ],
         ),
       ),
@@ -268,7 +204,7 @@ class _BerandaScreenState extends State<BerandaScreen> {
     amount: _selectedMonthProfit ?? d.monthlyProfit,
     selectedMonth: _selectedMonth,
     onMonthSelected: _selectMonth,
-    onDetailPressed: () => _snack('Detail ringkasan segera dibuat'),
+    onDetailPressed: () => widget.onOpenReport?.call(_selectedMonth),
   );
 
   Widget _buildMetrics(DashboardSummary d) => DashboardMetricRow(
@@ -283,8 +219,8 @@ class _BerandaScreenState extends State<BerandaScreen> {
 
   Widget _buildAttention(DashboardSummary d) => DashboardAttentionList(
     summary: d,
-    onLowStockTap: () => _snack('Buka daftar produk untuk cek stok'),
-    onDpTap: () => _snack('Buka laporan DP untuk detail'),
+    onLowStockTap: () => widget.onOpenProducts?.call(4),
+    onDpTap: () => widget.onOpenProducts?.call(2),
   );
 }
 

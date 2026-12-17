@@ -83,20 +83,9 @@ class DashboardAttentionList extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        Container(
-          clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(
-            color: context.appColors.surface,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: context.appColors.blue100),
-            boxShadow: [
-              BoxShadow(
-                color: context.appColors.shadow,
-                blurRadius: 20,
-                offset: Offset(0, 8),
-              ),
-            ],
-          ),
+        AppCard(
+          padding: const EdgeInsets.all(0),
+          border: Border.all(color: context.appColors.blue100),
           child: Column(
             children: [
               _Attention(
@@ -152,26 +141,16 @@ class _StatusMetricCard extends StatelessWidget {
     final extraHeight = textScale > 1 ? (textScale - 1) * 50 : 0.0;
     return SizedBox(
       height: 108 + extraHeight,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: context.appColors.surface,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: context.appColors.blue100),
-          boxShadow: [
-            BoxShadow(
-              color: context.appColors.shadow,
-              blurRadius: 20,
-              offset: Offset(0, 8),
-            ),
-          ],
-        ),
+      child: AppCard(
+        padding: EdgeInsets.zero,
+        border: Border.all(color: context.appColors.blue100),
         child: Material(
           color: AppColors.transparent,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(16),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: data.onTap,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(16),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
               child: Column(

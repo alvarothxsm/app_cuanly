@@ -1,14 +1,16 @@
 import 'package:flutter/services.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_colors.dart';
+import '../../core/app_radius.dart';
 import '../../core/app_data_refresh.dart';
+import '../../core/gallery_image_picker.dart';
 import '../../core/rupiah_input_formatter.dart';
 import '../../core/supabase_diagnostics.dart';
 import '../../services/product_service.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_date_field.dart';
+import '../../widgets/ui_helpers.dart';
 
 class AddProductScreen extends StatefulWidget {
   const AddProductScreen({super.key, this.product});
@@ -34,7 +36,6 @@ class _AddProductScreenState extends State<AddProductScreen> {
   final _sellingController = TextEditingController();
   final _stockController = TextEditingController();
   final _service = const ProductService();
-  final _imagePicker = ImagePicker();
 
   late final List<String> _categories;
   String? _selectedCategory;
@@ -100,11 +101,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
   Future<void> _pickImage() async {
     if (_isSaving) return;
     try {
-      final picked = await _imagePicker.pickImage(
-        source: ImageSource.gallery,
-        maxWidth: 1600,
-        imageQuality: 85,
-      );
+      final picked = await pickGalleryImage();
       if (picked == null) return;
       final bytes = await picked.readAsBytes();
       if (!mounted) return;
@@ -150,7 +147,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
           backgroundColor: context.appColors.surface,
           surfaceTintColor: AppColors.transparent,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(AppRadius.card),
           ),
           title: Text(
             'Kategori baru',
@@ -177,20 +174,12 @@ class _AddProductScreenState extends State<AddProductScreen> {
               onPressed: () => Navigator.of(dialogContext).pop(),
               child: const Text('Batal'),
             ),
-            ElevatedButton(
-              onPressed: () =>
-                  Navigator.of(dialogContext).pop(controller.text.trim()),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: context.appColors.primary,
-                foregroundColor: AppColors.white,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              ),
-              child: const Text(
-                'Tambah',
-                style: TextStyle(fontWeight: FontWeight.w700),
+            SizedBox(
+              width: 104,
+              child: AppButton(
+                label: 'Tambah',
+                onPressed: () =>
+                    Navigator.of(dialogContext).pop(controller.text.trim()),
               ),
             ),
           ],
@@ -330,7 +319,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
               children: [
                 _buildPhotoPicker(),
                 const SizedBox(height: 22),
-                _fieldLabel('Nama produk'),
+                const FieldLabel('Nama produk'),
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _nameController,
@@ -351,7 +340,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                   },
                 ),
                 const SizedBox(height: 20),
-                _fieldLabel('Kategori'),
+                const FieldLabel('Kategori'),
                 const SizedBox(height: 8),
                 _buildCategoryChips(),
                 if (_categoryMissing) ...[
@@ -395,7 +384,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _fieldLabel('Stock Awal'),
+                          const FieldLabel('Stock Awal'),
                           const SizedBox(height: 8),
                           TextFormField(
                             controller: _stockController,
@@ -442,7 +431,6 @@ class _AddProductScreenState extends State<AddProductScreen> {
                       label: _isEditing ? 'Simpan perubahan' : 'Simpan produk',
                       loadingLabel: 'Menyimpan...',
                       isLoading: _isSaving,
-                      height: 50,
                       onPressed: _save,
                     ),
                   ),
@@ -468,7 +456,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
             height: 150,
             decoration: BoxDecoration(
               color: context.appColors.blue100.withValues(alpha: 0.55),
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(AppRadius.card),
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -498,7 +486,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ClipRRect(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(AppRadius.card),
           child: Stack(
             children: [
               if (_imageBytes != null)
@@ -575,14 +563,14 @@ class _AddProductScreenState extends State<AddProductScreen> {
         separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (_, index) {
           if (index == _categories.length) {
-            return _CategoryChip(
+            return AppFilterChip(
               label: '+ Kategori',
               selected: false,
               onTap: _addCategory,
             );
           }
           final category = _categories[index];
-          return _CategoryChip(
+          return AppFilterChip(
             label: category,
             selected: category == _selectedCategory,
             onTap: () => setState(() {
@@ -604,7 +592,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _fieldLabel(label),
+        FieldLabel(label),
         const SizedBox(height: 8),
         TextFormField(
           controller: controller,
@@ -627,14 +615,10 @@ class _AddProductScreenState extends State<AddProductScreen> {
   Widget _buildProfitCard() {
     final isLoss = _profit < 0;
     final color = isLoss ? AppColors.danger : context.appColors.blue600;
-    return Container(
-      width: double.infinity,
+    return AppCard(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-      decoration: BoxDecoration(
-        color: context.appColors.blue100,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: context.appColors.blue200),
-      ),
+      color: context.appColors.blue100,
+      border: Border.all(color: context.appColors.blue200),
       child: Row(
         children: [
           Icon(
@@ -668,63 +652,6 @@ class _AddProductScreenState extends State<AddProductScreen> {
     );
   }
 
-  Widget _fieldLabel(String text) {
-    return Text(
-      text,
-      style: TextStyle(
-        color: context.appColors.textPrimary,
-        fontSize: 13,
-        fontWeight: FontWeight.w700,
-      ),
-    );
-  }
-}
-
-class _CategoryChip extends StatelessWidget {
-  const _CategoryChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeOutCubic,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: selected ? null : context.appColors.surface,
-          gradient: selected
-              ? LinearGradient(
-                  colors: [AppColors.brandBlue600, AppColors.brandBlue500],
-                )
-              : null,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(
-            color: selected
-                ? context.appColors.blue600
-                : context.appColors.blue200,
-          ),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: selected ? AppColors.white : context.appColors.blue700,
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 class _DashedBorderPainter extends CustomPainter {

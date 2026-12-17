@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/app_colors.dart';
+import '../../../core/app_radius.dart';
+import '../../../core/date_labels.dart';
 import '../../../services/product_service.dart';
 import '../../../widgets/ui_helpers.dart';
 
@@ -19,23 +21,6 @@ class DashboardHeroCard extends StatelessWidget {
   final ValueChanged<DateTime> onMonthSelected;
   final VoidCallback onDetailPressed;
 
-  static const _monthNames = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'Mei',
-    'Jun',
-    'Jul',
-    'Agu',
-    'Sep',
-    'Okt',
-    'Nov',
-    'Des',
-  ];
-
-  String _monthLabel(DateTime month) =>
-      '${_monthNames[month.month - 1]} ${month.year}';
 
   bool _isSameMonth(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month;
@@ -51,7 +36,9 @@ class DashboardHeroCard extends StatelessWidget {
       context: context,
       backgroundColor: context.appColors.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppRadius.card),
+        ),
       ),
       builder: (sheetContext) {
         return SafeArea(
@@ -63,7 +50,7 @@ class DashboardHeroCard extends StatelessWidget {
                 for (final month in months)
                   ListTile(
                     title: Text(
-                      _monthLabel(month),
+                      formatMonthYearId(month),
                       style: TextStyle(
                         color: context.appColors.textPrimary,
                         fontSize: 14,
@@ -91,14 +78,13 @@ class DashboardHeroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return SizedBox(
       width: double.infinity,
       height: 160,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(28),
+      child: AppCard(
+        padding: const EdgeInsets.all(20),
         border: Border.all(color: AppColors.white.withValues(alpha: 0.14)),
-        gradient: LinearGradient(
+        gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
@@ -107,15 +93,7 @@ class DashboardHeroCard extends StatelessWidget {
             AppColors.brandBlue500,
           ],
         ),
-        boxShadow: [
-          BoxShadow(
-            color: context.appColors.blue600.withValues(alpha: 0.24),
-            blurRadius: 28,
-            offset: const Offset(0, 12),
-          ),
-        ],
-      ),
-      child: Column(
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
@@ -134,7 +112,7 @@ class DashboardHeroCard extends StatelessWidget {
               const SizedBox(width: 12),
               InkWell(
                 onTap: () => _openMonthPicker(context),
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(AppRadius.pill),
                 child: Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 14,
@@ -142,13 +120,13 @@ class DashboardHeroCard extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: AppColors.white.withValues(alpha: 0.20),
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        _monthLabel(selectedMonth),
+                        formatMonthYearId(selectedMonth),
                         style: const TextStyle(
                           color: AppColors.white,
                           fontSize: 15,
@@ -219,6 +197,7 @@ class DashboardHeroCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
       ),
     );
   }

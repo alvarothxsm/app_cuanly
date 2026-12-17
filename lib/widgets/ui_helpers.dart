@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_colors.dart';
+import '../core/app_radius.dart';
 
 class AppCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
   final Color? color;
+  final Gradient? gradient;
   final double radius;
   final BoxBorder? border;
 
@@ -14,7 +16,8 @@ class AppCard extends StatelessWidget {
     required this.child,
     this.padding = const EdgeInsets.all(20),
     this.color,
-    this.radius = 24,
+    this.gradient,
+    this.radius = AppRadius.card,
     this.border,
   });
 
@@ -24,7 +27,8 @@ class AppCard extends StatelessWidget {
       width: double.infinity,
       padding: padding,
       decoration: BoxDecoration(
-        color: color ?? context.appColors.surface,
+        color: gradient == null ? (color ?? context.appColors.surface) : null,
+        gradient: gradient,
         borderRadius: BorderRadius.circular(radius),
         border: border,
         boxShadow: [
@@ -36,6 +40,72 @@ class AppCard extends StatelessWidget {
         ],
       ),
       child: child,
+    );
+  }
+}
+
+/// Shared filter/selection chip used across screens.
+class AppFilterChip extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  final double height;
+
+  const AppFilterChip({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.height = 40,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOutCubic,
+        height: height,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: selected ? context.appColors.primary : context.appColors.surface,
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+          border: Border.all(
+            color: selected
+                ? context.appColors.primary
+                : context.appColors.blue200,
+          ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: selected ? AppColors.white : context.appColors.blue700,
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Small bold label placed above a form field.
+class FieldLabel extends StatelessWidget {
+  const FieldLabel(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      style: TextStyle(
+        color: context.appColors.textPrimary,
+        fontSize: 13,
+        fontWeight: FontWeight.w700,
+      ),
     );
   }
 }

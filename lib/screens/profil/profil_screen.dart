@@ -1,10 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_colors.dart';
+import '../../core/app_data_refresh.dart';
+import '../../core/app_radius.dart';
 import '../../core/theme_controller.dart';
 import '../../services/auth_service.dart';
+import '../../widgets/app_button.dart';
 import '../../widgets/floating_bottom_nav.dart';
 import '../../widgets/ui_helpers.dart';
+import '../../widgets/user_avatar.dart';
 import '../auth/login_screen.dart';
 import 'business_profile_screen.dart';
 
@@ -18,6 +22,23 @@ class ProfilScreen extends StatefulWidget {
 class _ProfilScreenState extends State<ProfilScreen> {
   final _auth = const AuthService();
   bool _isSigningOut = false;
+  late final VoidCallback _dataRefreshListener = _onDataRefresh;
+
+  @override
+  void initState() {
+    super.initState();
+    AppDataRefresh.revision.addListener(_dataRefreshListener);
+  }
+
+  @override
+  void dispose() {
+    AppDataRefresh.revision.removeListener(_dataRefreshListener);
+    super.dispose();
+  }
+
+  void _onDataRefresh() {
+    if (mounted) setState(() {});
+  }
 
   Future<void> _confirmLogout() async {
     if (_isSigningOut) return;
@@ -29,7 +50,7 @@ class _ProfilScreenState extends State<ProfilScreen> {
           backgroundColor: context.appColors.surface,
           surfaceTintColor: AppColors.transparent,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(AppRadius.card),
           ),
           icon: Icon(
             Icons.logout_rounded,
@@ -62,20 +83,11 @@ class _ProfilScreenState extends State<ProfilScreen> {
               onPressed: () => Navigator.of(dialogContext).pop(false),
               child: const Text('Batal'),
             ),
-            ElevatedButton(
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: context.appColors.blue600,
-                foregroundColor: AppColors.white,
-                elevation: 0,
-                minimumSize: const Size(104, 44),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              ),
-              child: const Text(
-                'Keluar',
-                style: TextStyle(fontWeight: FontWeight.w700),
+            SizedBox(
+              width: 104,
+              child: AppButton(
+                label: 'Keluar',
+                onPressed: () => Navigator.of(dialogContext).pop(true),
               ),
             ),
           ],
@@ -104,23 +116,11 @@ class _ProfilScreenState extends State<ProfilScreen> {
     );
   }
 
-  void _placeholder(String message) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
-  }
-
   @override
   Widget build(BuildContext context) {
     final user = _auth.currentUser;
     final email = user?.email?.trim();
-    final metadata = user?.userMetadata ?? const <String, dynamic>{};
-    final rawStoreName = (metadata['store_name'] ?? metadata['full_name'] ?? '')
-        .toString()
-        .trim();
-    final fallbackName = (email != null && email.isNotEmpty)
-        ? email.split('@').first
-        : 'Akun Cuanly';
-    final displayName = rawStoreName.isNotEmpty ? rawStoreName : fallbackName;
+    final displayName = _auth.storeName;
     final initial = displayName.isEmpty
         ? 'C'
         : displayName.substring(0, 1).toUpperCase();
@@ -159,6 +159,7 @@ class _ProfilScreenState extends State<ProfilScreen> {
                   displayName: displayName,
                   emailLabel: emailLabel,
                   initial: initial,
+                  avatarUrl: _auth.avatarUrl,
                   status: accountStatus,
                 ),
               ),
@@ -178,28 +179,18 @@ class _ProfilScreenState extends State<ProfilScreen> {
     required String displayName,
     required String emailLabel,
     required String initial,
+    required String? avatarUrl,
     required String status,
   }) {
-    return Container(
-      width: double.infinity,
+    return AppCard(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(28),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            AppColors.brandBlue700,
-            AppColors.brandBlue600,
-            AppColors.brandBlue500,
-          ],
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: context.appColors.blue600.withValues(alpha: 0.28),
-            blurRadius: 28,
-            offset: const Offset(0, 14),
-          ),
+      gradient: const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          AppColors.brandBlue700,
+          AppColors.brandBlue600,
+          AppColors.brandBlue500,
         ],
       ),
       child: Column(
@@ -236,24 +227,13 @@ class _ProfilScreenState extends State<ProfilScreen> {
                     width: 2,
                   ),
                 ),
-                child: Center(
-                  child: Container(
-                    width: 56,
-                    height: 56,
-                    decoration: BoxDecoration(
-                      color: AppColors.white.withValues(alpha: 0.16),
-                      shape: BoxShape.circle,
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      initial,
-                      style: const TextStyle(
-                        color: AppColors.white,
-                        fontSize: 24,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
+                child: UserAvatar(
+                  imageUrl: avatarUrl,
+                  initial: initial,
+                  size: 56,
+                  backgroundColor: AppColors.white.withValues(alpha: 0.16),
+                  foregroundColor: AppColors.white,
+                  fontSize: 24,
                 ),
               ),
               const SizedBox(width: 14),
@@ -356,12 +336,6 @@ class _ProfilScreenState extends State<ProfilScreen> {
           ),
           const _MenuDivider(),
           _MenuRow(
-            icon: Icons.help_outline_rounded,
-            label: 'Bantuan',
-            onTap: () => _placeholder('Pusat bantuan segera dibuat'),
-          ),
-          const _MenuDivider(),
-          _MenuRow(
             icon: Icons.logout_rounded,
             label: 'Keluar',
             onTap: _isSigningOut ? null : _confirmLogout,
@@ -389,7 +363,7 @@ class _MenuRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(AppRadius.card),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
         child: Row(

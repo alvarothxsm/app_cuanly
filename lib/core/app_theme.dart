@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_colors.dart';
+import 'app_radius.dart';
 
 class AppTheme {
   AppTheme._();
@@ -77,12 +78,16 @@ class AppTheme {
         surfaceTintColor: AppColors.transparent,
         elevation: 0,
         margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.card),
+        ),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: palette.surface,
         surfaceTintColor: AppColors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.card),
+        ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: palette.surface,
@@ -94,10 +99,10 @@ class AppTheme {
           backgroundColor: palette.primary,
           foregroundColor: AppColors.white,
           elevation: 0,
-          minimumSize: const Size(0, 54),
+          minimumSize: const Size(0, kControlHeight),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppRadius.control),
           ),
           textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
         ),
@@ -106,11 +111,11 @@ class AppTheme {
         style: OutlinedButton.styleFrom(
           backgroundColor: palette.surface,
           foregroundColor: palette.blue700,
-          minimumSize: const Size(0, 54),
+          minimumSize: const Size(0, kControlHeight),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           side: BorderSide(color: palette.blue200),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppRadius.control),
           ),
           textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
         ),
@@ -130,23 +135,23 @@ class AppTheme {
           vertical: 14,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppRadius.control),
           borderSide: BorderSide(color: palette.blue200),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppRadius.control),
           borderSide: BorderSide(color: palette.blue200),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppRadius.control),
           borderSide: BorderSide(color: palette.primary, width: 1.4),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppRadius.control),
           borderSide: const BorderSide(color: AppColors.danger),
         ),
         focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppRadius.control),
           borderSide: const BorderSide(color: AppColors.danger, width: 1.4),
         ),
       ),
@@ -186,7 +191,9 @@ class AppTheme {
         behavior: SnackBarBehavior.floating,
         backgroundColor: AppColors.brandBlue900,
         contentTextStyle: const TextStyle(color: AppColors.white),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.card),
+        ),
       ),
     );
   }

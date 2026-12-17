@@ -1,10 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-
-/// Adaptive Cuanly color palette stored on [ThemeData.extensions].
-///
-/// Widgets read the active palette from the current theme with
-/// `context.appColors`, so colors follow light/dark mode without any mutable
-/// global state.
 @immutable
 class CuanlyPalette extends ThemeExtension<CuanlyPalette> {
   const CuanlyPalette({
@@ -91,17 +85,17 @@ class CuanlyPalette extends ThemeExtension<CuanlyPalette> {
     blue100: Color(0xFFE2EFF9),
     blue200: Color(0xFFBEDDF4),
     blue300: Color(0xFF86C0EA),
-    blue500: Color(0xFF107AC6),
-    blue600: Color(0xFF005B9C),
-    blue700: Color(0xFF00477A),
-    blue900: Color(0xFF052339),
-    primary: Color(0xFF005B9C),
-    cyan: Color(0xFF107AC6),
-    teal: Color(0xFF107AC6),
-    tealDark: Color(0xFF107AC6),
-    navy: Color(0xFF052339),
-    textPrimary: Color(0xFF052339),
-    textSecondary: Color(0xFF107AC6),
+    blue500: Color(0xFF0CA0C8),
+    blue600: Color(0xFF005792),
+    blue700: Color(0xFF00447A),
+    blue900: Color(0xFF1B365D),
+    primary: Color(0xFF005792),
+    cyan: Color(0xFF0CA0C8),
+    teal: Color(0xFF0CA0C8),
+    tealDark: Color(0xFF0CA0C8),
+    navy: Color(0xFF1B365D),
+    textPrimary: Color(0xFF1B365D),
+    textSecondary: Color(0xFF0CA0C8),
     background: Color(0xFFF3F8FC),
     surface: Color(0xFFFFFFFF),
     softSurface: Color(0xFFE2EFF9),
@@ -210,7 +204,8 @@ class CuanlyPalette extends ThemeExtension<CuanlyPalette> {
     Color? onError,
     Color? errorContainer,
     Color? onErrorContainer,
-  }) {
+  })
+   {
     return CuanlyPalette(
       isDark: isDark ?? this.isDark,
       blue50: blue50 ?? this.blue50,
@@ -265,55 +260,24 @@ extension CuanlyPaletteContext on BuildContext {
   CuanlyPalette get appColors => CuanlyPalette.of(this);
 }
 
-/// Fixed Cuanly brand colors plus light palette constants kept for tests and
-/// static brand uses. Widgets should use `context.appColors` for adaptive
-/// colors.
 class AppColors {
   AppColors._();
-
-  // Fixed colors (same in both themes)
   static const white = Color(0xFFFFFFFF);
   static const transparent = Color(0x00000000);
   static const danger = Color(0xFFD92D20);
 
-  // Fixed brand scale for gradients, badges, and filled accents.
-  static const brandBlue500 = Color(0xFF107AC6);
-  static const brandBlue600 = Color(0xFF005B9C);
-  static const brandBlue700 = Color(0xFF00477A);
-  static const brandBlue900 = Color(0xFF052339);
+  static const brandBlue500 = Color(0xFF0CA0C8);
+  static const brandBlue600 = Color(0xFF005792);
+  static const brandBlue700 = Color(0xFF00447A);
+  static const brandBlue900 = Color(0xFF1B365D);
 
-  // Splash & onboarding fixed brand colors
   static const introBlue = brandBlue600;
   static const introNavy = brandBlue700;
   static const introCyan = brandBlue500;
   static const navBadge = brandBlue600;
 
-  // Light palette constants (static fallbacks and legacy test references).
-  static const blue50 = Color(0xFFF3F8FC);
-  static const blue100 = Color(0xFFE2EFF9);
-  static const blue200 = Color(0xFFBEDDF4);
-  static const blue300 = Color(0xFF86C0EA);
-  static const blue500 = Color(0xFF107AC6);
-  static const blue600 = Color(0xFF005B9C);
-  static const blue700 = Color(0xFF00477A);
-  static const blue900 = Color(0xFF052339);
-  static const primary = blue600;
-  static const cyan = blue500;
-  static const teal = blue500;
-  static const tealDark = blue500;
-  static const navy = blue900;
-  static const textPrimary = blue900;
-  static const textSecondary = blue500;
-  static const background = blue50;
-  static const surface = white;
-  static const softSurface = blue100;
-  static const surfaceMuted = blue100;
-  static const border = blue200;
-  static const shadow = Color(0x14005B9C);
-  static const introDotInactive = blue200;
-  static const navActiveTint = blue100;
-  static const success = blue600;
-  static const successSoft = blue100;
-  static const warning = blue500;
-  static const warningSoft = blue100;
+  static const primary = brandBlue600;
+  static const teal = brandBlue500;
+  static const tealDark = brandBlue500;
+  static const navy = brandBlue900;
 }

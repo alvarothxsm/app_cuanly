@@ -1,6 +1,4 @@
 import 'package:shared_preferences/shared_preferences.dart';
-
-/// Small app-level flags persisted on the device.
 class AppPrefs {
   AppPrefs._();
 

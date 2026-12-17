@@ -4,6 +4,7 @@ import '../../../core/app_colors.dart';
 import '../../../core/date_labels.dart';
 import '../../../services/product_service.dart';
 import '../../../services/report_service.dart';
+import '../../../widgets/app_button.dart';
 import '../../../widgets/ui_helpers.dart';
 
 /// Shared revenue/cost breakdown used by the "Bulan" and "Rekap" tabs.
@@ -174,7 +175,7 @@ class _DpProductRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final variant = item.variant.isEmpty ? 'Menunggu pelunasan' : item.variant;
     final due = item.dueDate;
-    final days = due == null ? null : _daysUntil(due);
+    final days = due == null ? null : daysUntilDate(due);
     final overdue = days != null && days < 0;
     final dueToday = days != null && days == 0;
     final dueSoon = days != null && days > 0 && days <= 3;
@@ -208,17 +209,13 @@ class _DpProductRow extends StatelessWidget {
         ? ' · $days hari lagi'
         : '';
 
-    return Container(
-      width: double.infinity,
+    return AppCard(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: context.appColors.blue50,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: overdue || dueToday || dueSoon
-              ? accent.withValues(alpha: 0.35)
-              : context.appColors.blue200,
-        ),
+      color: context.appColors.blue50,
+      border: Border.all(
+        color: overdue || dueToday || dueSoon
+            ? accent.withValues(alpha: 0.35)
+            : context.appColors.blue200,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -391,13 +388,6 @@ class _DpProductRow extends StatelessWidget {
   }
 }
 
-int _daysUntil(DateTime due) {
-  final now = DateTime.now();
-  final today = DateTime.utc(now.year, now.month, now.day);
-  final date = DateTime.utc(due.year, due.month, due.day);
-  return date.difference(today).inDays;
-}
-
 /// The "Rekap" report tab.
 class RekapTab extends StatelessWidget {
   const RekapTab({super.key, required this.month, required this.report});
@@ -466,27 +456,12 @@ class RekapTab extends StatelessWidget {
             ),
           ),
         const SizedBox(height: 18),
-        SizedBox(
-          width: double.infinity,
-          height: 50,
-          child: ElevatedButton.icon(
-            onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Fitur unduh laporan siap dihubungkan'),
-              ),
-            ),
-            icon: const Icon(Icons.download_rounded, size: 18),
-            label: const Text(
-              'Unduh laporan',
-              style: TextStyle(fontWeight: FontWeight.w600),
-            ),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: context.appColors.navy,
-              foregroundColor: AppColors.white,
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
+        AppButton(
+          label: 'Unduh laporan',
+          icon: Icons.download_rounded,
+          onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Fitur unduh laporan siap dihubungkan'),
             ),
           ),
         ),

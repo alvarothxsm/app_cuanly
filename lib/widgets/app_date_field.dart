@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_colors.dart';
+import '../core/app_radius.dart';
 import '../core/date_labels.dart';
 
 /// Labelled read-only date input that opens a date picker when tapped.
@@ -34,13 +35,13 @@ class AppDateField extends StatelessWidget {
         const SizedBox(height: 8),
         InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppRadius.control),
           child: Container(
-            height: 54,
+            height: kControlHeight,
             padding: const EdgeInsets.symmetric(horizontal: 16),
             decoration: BoxDecoration(
               color: context.appColors.blue50,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(AppRadius.control),
               border: Border.all(color: context.appColors.blue200),
             ),
             child: Row(

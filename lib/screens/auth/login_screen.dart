@@ -4,7 +4,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../app.dart';
 import '../../core/app_colors.dart';
 import '../../services/auth_service.dart';
+import '../../widgets/app_button.dart';
 import '../../widgets/cuanly_logo.dart';
+import '../../widgets/ui_helpers.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -129,20 +131,13 @@ class _LoginScreenState extends State<LoginScreen>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          Container(
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
+                          SizedBox(
+                            width: 80,
+                            child: AppCard(
+                              padding: const EdgeInsets.all(16),
                               color: AppColors.white,
-                              borderRadius: BorderRadius.circular(20),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: context.appColors.shadow,
-                                  blurRadius: 24,
-                                  offset: Offset(0, 8),
-                                ),
-                              ],
+                              child: const CuanlyLogo(size: 48),
                             ),
-                            child: const CuanlyLogo(size: 48),
                           ),
                           const SizedBox(height: 18),
                           Text(
@@ -157,20 +152,9 @@ class _LoginScreenState extends State<LoginScreen>
                             ),
                           ),
                           const SizedBox(height: 24),
-                          Container(
-                            width: double.infinity,
+                          AppCard(
                             padding: const EdgeInsets.all(24),
-                            decoration: BoxDecoration(
-                              color: AppColors.white,
-                              borderRadius: BorderRadius.circular(24),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: context.appColors.shadow,
-                                  blurRadius: 24,
-                                  offset: Offset(0, 8),
-                                ),
-                              ],
-                            ),
+                            color: AppColors.white,
                             child: AutofillGroup(
                               child: Form(
                                 key: _formKey,
@@ -188,9 +172,12 @@ class _LoginScreenState extends State<LoginScreen>
                                         color: context.appColors.textPrimary,
                                         fontSize: 14,
                                       ),
-                                      decoration: _inputDecoration(
+                                      decoration: const InputDecoration(
                                         hintText: 'nama@email.com',
-                                        prefixIcon: Icons.mail_outline_rounded,
+                                        prefixIcon: Icon(
+                                          Icons.mail_outline_rounded,
+                                          size: 20,
+                                        ),
                                       ),
                                       validator: (v) {
                                         final t = v?.trim() ?? '';
@@ -216,9 +203,12 @@ class _LoginScreenState extends State<LoginScreen>
                                         color: context.appColors.textPrimary,
                                         fontSize: 14,
                                       ),
-                                      decoration: _inputDecoration(
+                                      decoration: InputDecoration(
                                         hintText: 'Masukkan password',
-                                        prefixIcon: Icons.lock_outline_rounded,
+                                        prefixIcon: const Icon(
+                                          Icons.lock_outline_rounded,
+                                          size: 20,
+                                        ),
                                         suffixIcon: IconButton(
                                           onPressed: () => setState(
                                             () => _obscurePassword =
@@ -253,7 +243,12 @@ class _LoginScreenState extends State<LoginScreen>
                                       ),
                                     ),
                                     const SizedBox(height: 18),
-                                    _gradientButton(),
+                                    AppButton(
+                                      label: 'Masuk',
+                                      loadingLabel: 'Memproses...',
+                                      isLoading: _isLoading,
+                                      onPressed: _handleLogin,
+                                    ),
                                   ],
                                 ),
                               ),
@@ -268,74 +263,6 @@ class _LoginScreenState extends State<LoginScreen>
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _gradientButton() {
-    final radius = BorderRadius.circular(14);
-    return SizedBox(
-      width: double.infinity,
-      height: 54,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: radius,
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [AppColors.brandBlue600, AppColors.brandBlue500],
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.brandBlue600.withValues(alpha: 0.24),
-              blurRadius: 18,
-              offset: const Offset(0, 8),
-            ),
-          ],
-        ),
-        child: Material(
-          color: AppColors.transparent,
-          borderRadius: radius,
-          child: InkWell(
-            borderRadius: radius,
-            onTap: _isLoading ? null : _handleLogin,
-            child: Center(
-              child: _isLoading
-                  ? const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                              AppColors.white,
-                            ),
-                          ),
-                        ),
-                        SizedBox(width: 10),
-                        Text(
-                          'Memproses...',
-                          style: TextStyle(
-                            color: AppColors.white,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    )
-                  : const Text(
-                      'Masuk',
-                      style: TextStyle(
-                        color: AppColors.white,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-            ),
-          ),
-        ),
       ),
     );
   }
@@ -357,37 +284,4 @@ class _LoginScreenState extends State<LoginScreen>
     );
   }
 
-  OutlineInputBorder _border(Color color, {double width = 1}) {
-    return OutlineInputBorder(
-      borderRadius: BorderRadius.circular(14),
-      borderSide: BorderSide(color: color, width: width),
-    );
-  }
-
-  InputDecoration _inputDecoration({
-    required String hintText,
-    required IconData prefixIcon,
-    Widget? suffixIcon,
-  }) {
-    return InputDecoration(
-      filled: true,
-      fillColor: context.appColors.surfaceMuted,
-      hintText: hintText,
-      hintStyle: TextStyle(
-        color: context.appColors.textSecondary,
-        fontSize: 14,
-      ),
-      prefixIcon: Icon(
-        prefixIcon,
-        color: context.appColors.textSecondary,
-        size: 20,
-      ),
-      suffixIcon: suffixIcon,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      enabledBorder: _border(context.appColors.border),
-      focusedBorder: _border(context.appColors.primary, width: 1.4),
-      errorBorder: _border(AppColors.danger),
-      focusedErrorBorder: _border(AppColors.danger, width: 1.4),
-    );
-  }
 }

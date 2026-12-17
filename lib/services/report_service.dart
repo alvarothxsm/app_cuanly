@@ -1,10 +1,11 @@
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
+import '../core/date_labels.dart';
 import '../core/supabase_client.dart';
 import '../core/supabase_diagnostics.dart';
 
 /// Default store name shown when the account has no saved store name.
-const defaultStoreName = 'Toko Saya';
+const defaultStoreName = 'fk_shouthh';
 
 class DashboardSummary {
   final String storeName;
@@ -322,11 +323,8 @@ class ReportService {
     final diff = today.difference(date).inDays;
     if (diff == 0) return 'Hari ini';
     if (diff == 1) return 'Kemarin';
-    return _shortDate(date);
+    return formatDateId(date);
   }
-
-  static String _shortDate(DateTime date) =>
-      '${date.day} ${_monthShort[date.month - 1]} ${date.year}';
 
   Future<ReportSummary> fetchReport(
     String month, {
@@ -419,7 +417,7 @@ class ReportService {
           title: note.isEmpty ? 'Transaksi penjualan' : note,
           subtitle: created == null
               ? 'Lunas'
-              : '${_shortDate(created)} · Lunas',
+              : '${formatDateId(created)} · Lunas',
           amount: amount,
         ),
       );
@@ -459,21 +457,6 @@ DateTime? _optionalDate(Object? v) {
 
 int _i(Object? v) =>
     v is int ? v : (v is num ? v.toInt() : int.tryParse('${v ?? ''}') ?? 0);
-
-const _monthShort = <String>[
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'Mei',
-  'Jun',
-  'Jul',
-  'Agu',
-  'Sep',
-  'Okt',
-  'Nov',
-  'Des',
-];
 
 const _monthNumbers = <String, int>{
   'jan': 1,

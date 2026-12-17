@@ -17,26 +17,15 @@ class ReportHeroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
+    return AppCard(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(28),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            AppColors.brandBlue700,
-            AppColors.brandBlue600,
-            AppColors.brandBlue500,
-          ],
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: context.appColors.blue600.withValues(alpha: 0.28),
-            blurRadius: 28,
-            offset: const Offset(0, 14),
-          ),
+      gradient: const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          AppColors.brandBlue700,
+          AppColors.brandBlue600,
+          AppColors.brandBlue500,
         ],
       ),
       child: Column(

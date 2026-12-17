@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_colors.dart';
+import '../core/app_radius.dart';
 
 class AppButton extends StatefulWidget {
   final String label;
@@ -24,8 +25,8 @@ class AppButton extends StatefulWidget {
     this.icon,
     this.backgroundColor,
     this.foregroundColor,
-    this.borderRadius = 16,
-    this.height = 54,
+    this.borderRadius = AppRadius.control,
+    this.height = kControlHeight,
   });
 
   @override

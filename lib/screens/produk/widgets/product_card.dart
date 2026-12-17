@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/app_colors.dart';
+import '../../../core/app_radius.dart';
 import '../../../core/date_labels.dart';
 import '../../../services/product_service.dart';
+import '../../../widgets/app_button.dart';
 import '../../../widgets/ui_helpers.dart';
 
 /// Product list row, including sale actions and the overflow menu.
@@ -62,7 +64,7 @@ class ProductCard extends StatelessWidget {
       height: 58,
       decoration: BoxDecoration(
         color: context.appColors.blue100,
-        borderRadius: BorderRadius.all(Radius.circular(18)),
+        borderRadius: BorderRadius.all(Radius.circular(AppRadius.control)),
       ),
       alignment: Alignment.center,
       child: Text(
@@ -80,7 +82,7 @@ class ProductCard extends StatelessWidget {
     final url = item.imageUrl?.trim() ?? '';
     if (url.isEmpty) return _buildFallbackThumbnail(context);
     return ClipRRect(
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(AppRadius.control),
       child: Image.network(
         url,
         width: 58,
@@ -99,7 +101,7 @@ class ProductCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final (badgeBg, badgeFg) = _badgeColors(context);
     final dueDate = item.dpDueDate;
-    final dueDays = dueDate == null ? null : _daysUntil(dueDate);
+    final dueDays = dueDate == null ? null : daysUntilDate(dueDate);
     final dueOverdue = dueDays != null && dueDays < 0;
     final dueSoon = dueDays != null && dueDays <= 3;
     final dueLabel = switch (dueDays) {
@@ -330,7 +332,7 @@ class ProductCard extends StatelessWidget {
                 color: context.appColors.surface,
                 surfaceTintColor: AppColors.transparent,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(AppRadius.card),
                 ),
                 onSelected: (action) {
                   switch (action) {
@@ -413,13 +415,6 @@ class ProductCard extends StatelessWidget {
 
 enum _ProductMenuAction { edit, delete }
 
-int _daysUntil(DateTime due) {
-  final now = DateTime.now();
-  final today = DateTime.utc(now.year, now.month, now.day);
-  final date = DateTime.utc(due.year, due.month, due.day);
-  return date.difference(today).inDays;
-}
-
 class _SaleActionButton extends StatelessWidget {
   const _SaleActionButton({required this.label, required this.onPressed});
 
@@ -428,26 +423,6 @@ class _SaleActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 32,
-      child: OutlinedButton(
-        onPressed: onPressed,
-        style: OutlinedButton.styleFrom(
-          foregroundColor: context.appColors.blue600,
-          backgroundColor: context.appColors.blue50,
-          side: BorderSide(color: context.appColors.blue200),
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-        child: Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
-        ),
-      ),
-    );
+    return AppButton(label: label, outlined: true, onPressed: onPressed);
   }
 }

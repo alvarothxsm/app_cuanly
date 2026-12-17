@@ -1,10 +1,11 @@
 import 'dart:typed_data';
 
 import 'package:supabase_flutter/supabase_flutter.dart'
-    show FileOptions, PostgrestException;
+    show PostgrestException;
 
 import '../core/supabase_client.dart';
 import '../core/supabase_diagnostics.dart';
+import 'image_storage_service.dart';
 
 enum ProductStatus { available, dp, sold }
 
@@ -151,10 +152,7 @@ class ProductService {
 
   /// Storage bucket for product photos. The bucket is optional; when it is not
   /// present the product is still saved without a photo.
-  static const productImageBucket = String.fromEnvironment(
-    'SUPABASE_PRODUCT_BUCKET',
-    defaultValue: 'product-images',
-  );
+  static const productImageBucket = ImageStorageService.productImageBucket;
 
   static List<Product>? _cache;
   static List<Product>? _demoStore;
@@ -444,15 +442,7 @@ class ProductService {
   /// Storage cleanup is best effort so product data and sales history stay
   /// intact even if the bucket or the file is already gone.
   Future<void> deleteProductImage(String? imageUrl) async {
-    if (!isSupabaseConfigured) return;
-    final path = _storagePathFromImageUrl(imageUrl);
-    if (path == null) return;
-    try {
-      await supabase.storage.from(productImageBucket).remove([path]);
-    } catch (error) {
-      // Keep the product/sale flow successful; only the stored photo is gone.
-      logCuanlyWarning('Gagal menghapus foto produk dari storage: $error');
-    }
+    await const ImageStorageService().deleteImage(imageUrl);
   }
 
   /// Uploads a product photo and returns its public URL.
@@ -463,25 +453,11 @@ class ProductService {
   Future<String?> uploadProductImage({
     required Uint8List bytes,
     required String fileName,
-  }) async {
-    if (!isSupabaseConfigured) return null;
-
-    final userId = supabase.auth.currentUser?.id;
-    if (userId == null) return null;
-
-    final extension = _imageExtension(fileName);
-    final path = '$userId/${DateTime.now().millisecondsSinceEpoch}.$extension';
-    await supabase.storage
-        .from(productImageBucket)
-        .uploadBinary(
-          path,
-          bytes,
-          fileOptions: FileOptions(
-            contentType: _contentTypeFor(extension),
-            upsert: true,
-          ),
-        );
-    return supabase.storage.from(productImageBucket).getPublicUrl(path);
+  }) {
+    return const ImageStorageService().uploadImage(
+      bytes: bytes,
+      fileName: fileName,
+    );
   }
 
   /// Units already sold per product id, counted from the sales history.
@@ -611,34 +587,6 @@ String? _optionalString(Object? v) {
   final value = (v ?? '').toString().trim();
   return value.isEmpty ? null : value;
 }
-
-String? _storagePathFromImageUrl(String? imageUrl) {
-  final raw = (imageUrl ?? '').trim();
-  if (raw.isEmpty) return null;
-  final uri = Uri.tryParse(raw);
-  if (uri == null) return null;
-  final segments = uri.pathSegments;
-  final bucketIndex = segments.indexOf(ProductService.productImageBucket);
-  if (bucketIndex < 0 || bucketIndex >= segments.length - 1) return null;
-  return segments.sublist(bucketIndex + 1).join('/');
-}
-
-String _imageExtension(String fileName) {
-  final dot = fileName.lastIndexOf('.');
-  if (dot < 0 || dot == fileName.length - 1) return 'jpg';
-  final extension = fileName.substring(dot + 1).toLowerCase();
-  return switch (extension) {
-    'jpg' || 'jpeg' || 'png' || 'webp' || 'heic' => extension,
-    _ => 'jpg',
-  };
-}
-
-String _contentTypeFor(String extension) => switch (extension) {
-  'png' => 'image/png',
-  'webp' => 'image/webp',
-  'heic' => 'image/heic',
-  _ => 'image/jpeg',
-};
 
 String formatRupiah(int value) {
   final s = value.abs().toString();

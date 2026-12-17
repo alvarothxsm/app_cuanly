@@ -36,6 +36,14 @@ String formatDateId(DateTime date) =>
 String formatMonthYearId(DateTime date) =>
     '${_monthShortNames[date.month - 1]} ${date.year}';
 
+/// Whole days from today to [due]: negative when overdue, 0 when today.
+int daysUntilDate(DateTime due) {
+  final now = DateTime.now();
+  final today = DateTime.utc(now.year, now.month, now.day);
+  final date = DateTime.utc(due.year, due.month, due.day);
+  return date.difference(today).inDays;
+}
+
 /// Example: `Hari ini, 15 Desember 2026` when [date] is today.
 String formatDateWithTodayId(DateTime date) {
   final now = DateTime.now();

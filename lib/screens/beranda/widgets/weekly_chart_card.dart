@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/app_colors.dart';
+import '../../../widgets/ui_helpers.dart';
 
 /// Seven-day profit chart card on Beranda.
 class WeeklyChartCard extends StatelessWidget {
@@ -30,21 +31,9 @@ class WeeklyChartCard extends StatelessWidget {
       );
     });
 
-    return Container(
-      width: double.infinity,
+    return AppCard(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: context.appColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: context.appColors.blue100),
-        boxShadow: [
-          BoxShadow(
-            color: context.appColors.shadow,
-            blurRadius: 20,
-            offset: Offset(0, 8),
-          ),
-        ],
-      ),
+      border: Border.all(color: context.appColors.blue100),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
